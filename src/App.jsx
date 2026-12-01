@@ -7,6 +7,27 @@ import * as D from './data.js';
 
 const LET = ['A', 'B', 'C', 'D'];
 const store = { get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+async function toggleFull(onFail) {
+  const d = document.documentElement;
+  try {
+    if (fsEl()) { await (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    const req = d.requestFullscreen || d.webkitRequestFullscreen;
+    if (!req) throw new Error('no');
+    await req.call(d, { navigationUI: 'hide' });
+  } catch (e) { onFail && onFail(); }
+}
+function useFull() {
+  const [on, setOn] = useState(!!fsEl());
+  useEffect(() => { const f = () => setOn(!!fsEl()); document.addEventListener('fullscreenchange', f); document.addEventListener('webkitfullscreenchange', f); return () => { document.removeEventListener('fullscreenchange', f); document.removeEventListener('webkitfullscreenchange', f); }; }, []);
+  return on;
+}
+function FullHint({ show, onClose }) {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  return <AnimatePresence>{show && <motion.div className="fsHint" role="alert" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}>
+    <p><b>Este navegador no permite la pantalla completa desde la página.</b> {ios ? 'En iPhone o iPad: toca Compartir y luego «Agregar a inicio»; al abrirla desde el ícono se ve en pantalla completa.' : 'Presiona F11 en Windows, o Control + Comando + F en Mac. Si la página está dentro de Claude, ábrela en una pestaña propia.'}</p>
+    <button onClick={onClose}>Entendido</button></motion.div>}</AnimatePresence>;
+}
 const Ctx = createContext(null);
 const useGame = () => useContext(Ctx);
 const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -193,13 +214,13 @@ function Wheel() {
 function TopBar() {
   const { teams, active, setTeacher, teacher, openCard } = useGame();
   const t = teams[active] || { name: '', pts: 0 };
-  const full = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { } };
+  const { askFull } = useGame(); const isFull = useFull();
   return <div className="top"><div className="in">
     <div className="tools">
       <motion.a href="#marcador" key={t.pts + '-' + active} className="xp" initial={{ scale: 1.25 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 12 }} title="Equipo que juega ahora">★ {t.name}: {t.pts}</motion.a>
       <button className="tb" onClick={openCard}>Tarjeta</button>
       <button className={'tb' + (teacher ? ' on' : '')} onClick={() => setTeacher(!teacher)} aria-pressed={teacher}>{teacher ? 'Docente ✓' : 'Docente'}</button>
-      <button className="tb hideS" onClick={full}>Proyectar</button>
+      <button className={'tb fsBtn' + (isFull ? ' on' : '')} onClick={askFull} aria-pressed={isFull} title="Pantalla completa (tecla F)"><span className="fsIco" aria-hidden="true" />{isFull ? 'Salir' : 'Pantalla completa'}</button>
     </div>
     <nav className="scroll" aria-label="Módulos"><a href="#ruleta">Ruleta</a><a href="#marcador">Marcador</a><a href="#sala">Sala en vivo</a><a href="#ruta">Ruta</a>{D.mods.map(m => <a key={m[0]} href={'#' + m[0]}>{m[1]}</a>)}<a href="#eval">Evaluación</a><a href="#fuentes">Fuentes</a></nav>
   </div></div>;
@@ -633,10 +654,13 @@ function App() {
   const [done, setDone] = useState({});
   const [teacher, setTeacher] = useState(false);
   const [card, setCard] = useState(false);
+  const [fsFail, setFsFail] = useState(false);
+  const askFull = () => toggleFull(() => setFsFail(true));
+  useEffect(() => { const k = e => { if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName)) askFull(); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, []);
   const [session, setSessionS] = useState(() => store.get('do-session', null));
   const setSession = s => { setSessionS(s); store.set('do-session', s); };
   const setTeams = t => { setTeamsS(t); store.set('do-teams', t); };
-  const ctx = useMemo(() => ({ done, teams, setTeams, active, setActive, teacher, setTeacher, session, setSession, openCard: () => setCard(true),
+  const ctx = useMemo(() => ({ done, teams, setTeams, active, setActive, teacher, setTeacher, session, setSession, askFull, openCard: () => setCard(true),
     addXp: n => setTeamsS(ts => { const nt = ts.map((t, k) => k === active ? { ...t, pts: t.pts + n } : t); store.set('do-teams', nt); return nt; }),
     finish: m => setDone(d => d[m] ? d : { ...d, [m]: 1 }) }), [done, teams, active, teacher, session]);
   return <MotionConfig reducedMotion="user"><Ctx.Provider value={ctx}>
@@ -656,7 +680,7 @@ function App() {
           <div><span>Universidad</span><b>Universidad Libre de Costa Rica</b></div>
           <div><span>Lectura base</span><b>Guízar Montúfar, 4.ª ed.</b></div>
         </motion.div>
-        <motion.a href="#ruleta" className="coverBtn" initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.2, type: 'spring' }} whileHover={{ scale: 1.05 }} whileTap={{ scale: .96 }}>Comenzar con la ruleta rompehielos <motion.span animate={{ y: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.4 }}>↓</motion.span></motion.a>
+        <div className="coverBtns"><motion.a href="#ruleta" className="coverBtn" initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.2, type: 'spring' }} whileHover={{ scale: 1.05 }} whileTap={{ scale: .96 }}>Comenzar con la ruleta rompehielos <motion.span animate={{ y: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.4 }}>↓</motion.span></motion.a><motion.button className="coverFs" onClick={ctx.askFull} initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.3, type: 'spring' }} whileHover={{ scale: 1.05 }} whileTap={{ scale: .96 }}><span className="fsIco" aria-hidden="true" />Pantalla completa</motion.button></div>
       </div>
     </header>
     <TopBar />
@@ -750,6 +774,7 @@ function App() {
     <Evaluacion />
     <Fuentes />
     <AnimatePresence>{card && <AnswerCard onClose={() => setCard(false)} />}</AnimatePresence>
+    <FullHint show={fsFail} onClose={() => setFsFail(false)} />
     <footer className="band"><div className="wrap small">Clase de Desarrollo Organizacional · ULICORI · Lectura base: Guízar Montúfar, <i>Desarrollo organizacional: principios y aplicaciones</i>, 4.ª ed. Los casos de empresas se resumen de información pública con fines educativos. Los puntos se reinician al recargar la página.</div></footer>
   </Ctx.Provider></MotionConfig>;
 }

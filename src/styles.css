@@ -376,3 +376,13 @@ footer{border-top:1px solid var(--line)}
 .stu textarea{min-height:140px;font-size:18px}
 
 .warnBox{background:#fff7d6;color:#3d2e00;border:2px solid #e0b400;border-radius:12px;padding:10px 12px;font-size:15px}
+
+/* pantalla completa */
+.fsIco{display:inline-block;width:18px;height:18px;margin-right:8px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'><path d='M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6'/></svg>") center/contain no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'><path d='M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6'/></svg>") center/contain no-repeat}
+.fsBtn{display:inline-flex;align-items:center}
+.coverBtns{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.coverBtns .coverBtn{margin-top:0}
+.coverFs{display:inline-flex;align-items:center;min-height:52px;border-radius:999px;padding:14px 22px;font-size:17px;font-weight:800;background:transparent;color:#f9fafb;border:2px solid #C4F82A}
+.coverFs:hover{background:rgba(196,248,42,.12)}
+.fsHint{position:fixed;left:16px;right:16px;bottom:16px;z-index:120;max-width:560px;margin:0 auto;background:#111827;color:#f9fafb;border:2px solid #C4F82A;border-radius:16px;padding:16px 18px;display:grid;gap:10px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.fsHint button{justify-self:start;background:#C4F82A;color:#111827;border:0}
