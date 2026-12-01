@@ -272,6 +272,7 @@ function LivePanel() {
       <div>
         <p className="small">Código de la sala</p><p className="roomCode">{session.code}</p>
         <p className="mt">Pide que escaneen el QR o que entren a <b className="urlT">{joinUrl(session.code)}</b></p>
+        {(location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(location.hostname)) && <p className="warnBox mt">Ojo: los celulares no pueden abrir «localhost» ni un archivo de tu computadora. Para que entren, abre esta página con la dirección de red que muestra la ventana negra al iniciar (por ejemplo http://192.168.1.20:5173), y el QR se actualizará solo. Tu computadora y los celulares deben estar en la misma red Wi-Fi.</p>}
         <div className="row mt"><button onClick={copy}>Copiar enlace</button><button className="thin" onClick={() => setSession(null)}>Cerrar sala en este equipo</button></div>
         <p className="small mt">Durante la clase, busca los botones «Enviar a los celulares» en el reto final, en el juego de síntomas y en los escenarios.</p>
         <p className="small" aria-live="polite">{msg}</p>

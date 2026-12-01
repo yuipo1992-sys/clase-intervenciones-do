@@ -374,3 +374,5 @@ footer{border-top:1px solid var(--line)}
 .stuWait h2{font-size:26px}.stuWait p{color:#a5adbb}
 .pulse{width:70px;height:70px;border-radius:50%;background:#7C3AED}
 .stu textarea{min-height:140px;font-size:18px}
+
+.warnBox{background:#fff7d6;color:#3d2e00;border:2px solid #e0b400;border-radius:12px;padding:10px 12px;font-size:15px}
