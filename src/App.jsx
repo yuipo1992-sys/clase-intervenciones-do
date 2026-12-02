@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import QRCode from 'qrcode';
 import { live, joinUrl } from './live.js';
-import { motion, AnimatePresence, LayoutGroup, Reorder, MotionConfig, animate, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence, LayoutGroup, Reorder, MotionConfig, animate, useMotionValue, useSpring, useTransform, useReducedMotion, useMotionTemplate } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import * as D from './data.js';
 import * as C from './course.js';
@@ -654,6 +654,41 @@ function Fuentes() {
   </div></section>;
 }
 
+/* ---------- portada interactiva ---------- */
+const hotspots = [
+  { x: 57.1, y: 49.5, u: 'u4', t: 'Intervenciones', d: 'Unidad 4' },
+  { x: 61.9, y: 29.3, u: 'u2', t: 'Cultura y clima', d: 'Unidad 2' },
+  { x: 73.7, y: 20.8, u: 'u7', t: 'Planes de mejora', d: 'Unidad 7' },
+  { x: 86.1, y: 29.3, u: 'u5', t: 'Comunicación', d: 'Unidad 5' },
+  { x: 92.7, y: 48.9, u: 'u3', t: 'Diagnóstico', d: 'Unidad 3' }
+];
+const sparks = Array.from({ length: 16 }, (_, i) => ({ l: (i * 37 + 11) % 100, s: 4 + (i * 7) % 7, d: (i * 0.73) % 6, dur: 7 + (i * 3) % 6, c: i % 3 === 0 ? '#7C3AED' : '#C4F82A' }));
+function CoverStage() {
+  const reduce = useReducedMotion();
+  const mx = useMotionValue(0), my = useMotionValue(0);
+  const rx = useSpring(useTransform(my, [-0.5, 0.5], [5, -5]), { stiffness: 120, damping: 18 });
+  const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-7, 7]), { stiffness: 120, damping: 18 });
+  const gx = useTransform(mx, [-0.5, 0.5], ['30%', '70%']), gy = useTransform(my, [-0.5, 0.5], ['30%', '70%']);
+  const glow = useMotionTemplate`radial-gradient(420px circle at ${gx} ${gy}, rgba(196,248,42,.16), transparent 60%)`;
+  const [tip, setTip] = useState(null);
+  const move = e => { if (reduce) return; const r = e.currentTarget.getBoundingClientRect(); mx.set((e.clientX - r.left) / r.width - .5); my.set((e.clientY - r.top) / r.height - .5); };
+  const leave = () => { mx.set(0); my.set(0); setTip(null); };
+  const go = u => { const el = document.getElementById(u); if (el) el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); };
+  return <div className="stageWrap" onPointerMove={move} onPointerLeave={leave}>
+    <motion.div className="stage" style={{ rotateX: rx, rotateY: ry }} initial={{ opacity: 0, scale: .96, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: .9, ease: 'easeOut' }}>
+      <motion.img src={portada} className="coverPic" width="1672" height="941" draggable="false" alt="Portada del curso: Intervenciones en Desarrollo Organizacional. Clase de Desarrollo Organizacional, ULICORI. Curso TEC-RH-06, 4 semanas, 8 unidades: fundamentos, cultura y clima, diagnóstico, intervenciones, comunicación, conflictos y planes de mejora." animate={reduce ? {} : { scale: [1, 1.025, 1] }} transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }} />
+      <motion.div className="stGlow" style={{ background: glow }} aria-hidden="true" />
+      {!reduce && <motion.div className="stShine" aria-hidden="true" initial={{ x: '-120%' }} animate={{ x: '160%' }} transition={{ duration: 2.4, repeat: Infinity, repeatDelay: 5, ease: 'easeInOut', delay: 1.2 }} />}
+      {!reduce && <div className="sparks" aria-hidden="true">{sparks.map((s, i) => <motion.span key={i} style={{ left: s.l + '%', width: s.s, height: s.s, background: s.c }} initial={{ y: 0, opacity: 0 }} animate={{ y: [-10, -240], opacity: [0, .9, 0] }} transition={{ duration: s.dur, delay: s.d, repeat: Infinity, ease: 'easeOut' }} />)}</div>}
+      {hotspots.map((h, i) => <button key={h.u} className="hot" style={{ left: h.x + '%', top: h.y + '%' }} onClick={() => go(h.u)} onPointerEnter={() => setTip(i)} onFocus={() => setTip(i)} onBlur={() => setTip(null)} aria-label={`Ir a la ${h.d}: ${h.t}`}>
+        {!reduce && <motion.span className="ring" animate={{ scale: [1, 1.7], opacity: [.7, 0] }} transition={{ duration: 2.2, repeat: Infinity, delay: i * .45, ease: 'easeOut' }} />}
+        <AnimatePresence>{tip === i && <motion.span className={'hotTip' + (h.y < 35 ? ' below' : '') + (h.x > 80 ? ' left' : '')} initial={{ opacity: 0, y: 6, scale: .9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6 }}><b>{h.d}</b>{h.t} →</motion.span>}</AnimatePresence>
+      </button>)}
+    </motion.div>
+    <p className="stHint">Toca los íconos del círculo para ir a su unidad</p>
+  </div>;
+}
+
 /* ---------- app ---------- */
 const words = 'Intervenciones en Desarrollo Organizacional'.split(' ');
 function App() {
@@ -674,7 +709,7 @@ function App() {
   return <MotionConfig reducedMotion="user"><Ctx.Provider value={ctx}>
     <header className="coverImg" id="inicio">
       <h1 className="srOnly">Intervenciones en Desarrollo Organizacional</h1>
-      <motion.img src={portada} className="coverPic" width="1672" height="941" alt="Portada del curso: Intervenciones en Desarrollo Organizacional. Clase de Desarrollo Organizacional, ULICORI. Curso TEC-RH-06, 4 semanas, 8 unidades: fundamentos, cultura y clima, diagnóstico, intervenciones, comunicación, conflictos y planes de mejora." initial={{ opacity: 0, scale: 1.02 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .8, ease: 'easeOut' }} />
+      <CoverStage />
       <div className="wrap coverBar">
         <motion.div className="coverMeta" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .5 }}>
           <div><span>Profesor</span><b>Bryan Gómez Mosquera</b></div>
