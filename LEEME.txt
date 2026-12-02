@@ -3,27 +3,12 @@ Curso completo: 4 semanas, 8 unidades del programa oficial, actividades,
 rúbricas (proyecto 35 %, simulación 25 %), participación y evaluación final.
 =============================================================
 
-OPCIÓN 1 · Solo proyectar (sin instalar nada)
+CÓMO USARLA
 - Abre con doble clic el archivo "Intervenciones-DO-clase.html".
-- Funciona todo: ruleta, módulos, juegos, marcador, tarjeta A/B/C/D, rúbrica y prueba.
-- La "Sala en vivo" necesita internet, y los celulares NO podrán entrar desde un
-  archivo de tu computadora. Para respuestas desde celulares usa la opción 2.
+- Funciona sin instalar nada: las 8 unidades, juegos, actividades, marcador por
+  equipos, tarjeta A/B/C/D, modo docente, rúbricas y evaluación final.
+- Botón "Pantalla completa" (o tecla F) para proyectar.
 
-OPCIÓN 2 · Con respuestas desde los celulares (misma red Wi-Fi)
-1. Instala Node.js (versión LTS) desde https://nodejs.org (una sola vez).
-2. Descomprime la carpeta "clase-intervenciones-do".
-3. Windows: doble clic en "INICIAR-CLASE.bat".
-   Mac: doble clic en "iniciar-clase-mac.command" (si pide permiso: clic derecho > Abrir).
-4. La primera vez instala lo necesario (1-2 minutos, requiere internet).
-5. En la ventana negra aparece una línea "Network: http://192.168.x.x:5173".
-   Abre ESA dirección en tu navegador para proyectar; así el QR de la sala
-   apunta a tu computadora y los celulares pueden entrar.
-6. Tu computadora y los celulares deben estar en la misma red Wi-Fi.
-   Si Windows pregunta por el firewall, permite el acceso en redes privadas.
-   Algunas redes universitarias bloquean la conexión entre equipos; en ese caso,
-   comparte internet desde tu celular (punto de acceso) y conecta todo ahí.
-
-DATOS
-- Las respuestas se guardan en Supabase (proyecto "Reto de Bienestar", tablas do_).
-- Los estudiantes no crean cuenta; tú ves totales por letra y respuestas de salida.
-- Tu PIN docente se guarda cifrado.
+OPCIONAL · Ejecutarla con Node.js
+1. Instala Node.js (versión LTS) desde https://nodejs.org.
+2. Windows: doble clic en "INICIAR-CLASE.bat". Mac: "iniciar-clase-mac.command".

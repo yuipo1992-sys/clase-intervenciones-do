@@ -224,7 +224,7 @@ function TopBar() {
       <button className={'tb' + (teacher ? ' on' : '')} onClick={() => setTeacher(!teacher)} aria-pressed={teacher}>{teacher ? 'Docente ✓' : 'Docente'}</button>
       <button className={'tb fsBtn' + (isFull ? ' on' : '')} onClick={askFull} aria-pressed={isFull} title="Pantalla completa (tecla F)"><span className="fsIco" aria-hidden="true" /><span className="fsTxt">{isFull ? 'Salir' : 'Pantalla completa'}</span></button>
     </div>
-    <nav className="scroll" aria-label="Módulos"><a href="#ruleta">Ruleta</a><a href="#marcador">Marcador</a><a href="#sala">Sala en vivo</a><a href="#ruta">Ruta</a>{C.units.map((m, i) => <a key={m[0]} href={'#' + m[0]}>{i + 1}. {m[1].replace('¿Qué es el desarrollo organizacional?', 'Fundamentos del DO')}</a>)}<a href="#reto">Reto final</a><a href="#eval">Evaluación</a><a href="#fuentes">Fuentes</a></nav>
+    <nav className="scroll" aria-label="Módulos"><a href="#marcador">Marcador</a><a href="#ruta">Ruta</a>{C.units.map((m, i) => <a key={m[0]} href={'#' + m[0]}>{i + 1}. {m[1].replace('¿Qué es el desarrollo organizacional?', 'Fundamentos del DO')}</a>)}<a href="#reto">Reto final</a><a href="#eval">Evaluación</a><a href="#fuentes">Fuentes</a></nav>
   </div></div>;
 }
 
@@ -664,7 +664,7 @@ function App() {
   const [fsFail, setFsFail] = useState(false);
   const askFull = () => toggleFull(() => setFsFail(true));
   useEffect(() => { const k = e => { if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName)) askFull(); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, []);
-  const [session, setSessionS] = useState(() => store.get('do-session', null));
+  const [session, setSessionS] = useState(null);
   const setSession = s => { setSessionS(s); store.set('do-session', s); };
   const setTeams = t => { setTeamsS(t); store.set('do-teams', t); };
   const ctx = useMemo(() => ({ done, teams, setTeams, active, setActive, teacher, setTeacher, session, setSession, askFull, openCard: () => setCard(true),
@@ -687,18 +687,11 @@ function App() {
           <div><span>Universidad</span><b>Universidad Libre de Costa Rica</b></div>
           <div><span>Modalidad</span><b>Virtual · teórico-práctico</b></div>
         </motion.div>
-        <div className="coverBtns"><motion.a href="#ruleta" className="coverBtn" initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.2, type: 'spring' }} whileHover={{ scale: 1.05 }} whileTap={{ scale: .96 }}>Comenzar con la ruleta rompehielos <motion.span animate={{ y: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.4 }}>↓</motion.span></motion.a><motion.button className="coverFs" onClick={ctx.askFull} initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.3, type: 'spring' }} whileHover={{ scale: 1.05 }} whileTap={{ scale: .96 }}><span className="fsIco" aria-hidden="true" />Pantalla completa</motion.button></div>
+        <div className="coverBtns"><motion.a href="#ruta" className="coverBtn" initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.2, type: 'spring' }} whileHover={{ scale: 1.05 }} whileTap={{ scale: .96 }}>Comenzar el curso <motion.span animate={{ y: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.4 }}>↓</motion.span></motion.a><motion.button className="coverFs" onClick={ctx.askFull} initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.3, type: 'spring' }} whileHover={{ scale: 1.05 }} whileTap={{ scale: .96 }}><span className="fsIco" aria-hidden="true" />Pantalla completa</motion.button></div>
       </div>
     </header>
     <TopBar />
-    <section className="band hero" id="ruleta"><div className="wrap">
-      <h2>Rompehielos</h2>
-      <p className="lead">Gira la ruleta y responde la pregunta que te toque. No es de la materia: es para conocernos mejor.</p>
-      <Guide g="ruleta" />
-      <Wheel />
-    </div></section>
     <Scoreboard />
-    <LivePanel />
     <main>
       <section className="band" id="ruta"><div className="wrap">
         <h2>Ruta del curso</h2>
@@ -710,7 +703,7 @@ function App() {
       <Unit1 /><Unit2 /><Unit3 /><Unit4 /><Unit5 /><Unit6 /><Unit7 /><Unit8 />
       <section className="band mod" id="reto"><div className="wrap">
         <div className="modHead"><div><p className="modNum">Cierre del curso</p><h2>Reto relámpago final</h2></div></div>
-        <p className="lead">Doce preguntas de todo el curso, con 20 segundos cada una. Usa «¿Quién responde?» o la sala en vivo.</p>
+        <p className="lead">Doce preguntas de todo el curso, con 20 segundos cada una. Usa «¿Quién responde?» para elegir a alguien del grupo.</p>
         <Quiz />
         <div className="grid2 block">
           <div><h3 className="h28">Ideas para llevarse</h3><ul className="clean big">{['El DO es un proceso planificado y participativo, no un evento aislado.', 'Primero se diagnostica el clima con datos; luego se interviene.', 'Las intervenciones pueden ser estructurales, de procesos, tecnológicas o humanas.', 'Comunicación, escucha y manejo de conflictos sostienen a los equipos.', 'Todo plan necesita objetivos SMART, indicadores y seguimiento.', 'El técnico de RR. HH. acompaña el cambio con ética y confidencialidad.'].map((t, i) => <li key={i}>{t}</li>)}</ul></div>
