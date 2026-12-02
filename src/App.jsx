@@ -6,8 +6,11 @@ import confetti from 'canvas-confetti';
 import * as D from './data.js';
 import * as C from './course.js';
 import portada from './portada.jpg';
+import { Ingreso, AdminLogin, AdminPanel } from './access.jsx';
+import { student, admin, emptyProgress } from './api.js';
 import { Unit1, Unit2, Unit3, Unit4, Unit5, Unit6, Unit7, Unit8, WeekMap, Grading, DiagRubric, Biblio } from './units.jsx';
 
+const mergeP = (a, b) => { a = a || {}; b = b || {}; const pts = { ...(a.pts || {}) }; Object.entries(b.pts || {}).forEach(([k, v]) => { pts[k] = Math.max(pts[k] || 0, +v || 0); }); return { visited: { ...(b.visited || {}), ...(a.visited || {}) }, done: { ...(b.done || {}), ...(a.done || {}) }, pts }; };
 async function copyText(t) {
   try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* respaldo */ }
   try {
@@ -225,14 +228,17 @@ function Wheel() {
 
 /* ---------- barra superior ---------- */
 function TopBar() {
-  const { teams, active, setTeacher, teacher, openCard } = useGame();
+  const { teams, active, toggleTeacher, teacher, openCard, user, logout, openPanel } = useGame();
   const t = teams[active] || { name: '', pts: 0 };
   const { askFull } = useGame(); const isFull = useFull();
   return <div className="top"><div className="in">
     <div className="tools">
 
       <button className="tb" onClick={openCard}>Tarjeta</button>
-      <button className={'tb' + (teacher ? ' on' : '')} onClick={() => setTeacher(!teacher)} aria-pressed={teacher}>{teacher ? 'Docente ✓' : 'Docente'}</button>
+      <button className={'tb' + (teacher ? ' on' : '')} onClick={toggleTeacher} aria-pressed={teacher}>{teacher ? 'Docente ✓' : 'Docente'}</button>
+      {teacher && <button className="tb dark" onClick={openPanel}>Panel</button>}
+      {user && <span className="who" title={user.name}>{user.offline ? 'Sin registro' : 'Hola, ' + user.name.split(' ')[0]}</span>}
+      {user && <button className="tb" onClick={logout}>Salir</button>}
       <button className={'tb fsBtn' + (isFull ? ' on' : '')} onClick={askFull} aria-pressed={isFull} title="Pantalla completa (tecla F)"><span className="fsIco" aria-hidden="true" /><span className="fsTxt">{isFull ? 'Salir' : 'Pantalla completa'}</span></button>
     </div>
     <nav className="scroll" aria-label="Módulos"><a href="#ruta">Ruta</a>{C.units.map((m, i) => <a key={m[0]} href={'#' + m[0]}>{i + 1}. {m[1].replace('¿Qué es el desarrollo organizacional?', 'Fundamentos del DO')}</a>)}<a href="#reto">Reto final</a><a href="#eval">Evaluación</a><a href="#fuentes">Fuentes</a></nav>
@@ -722,7 +728,7 @@ function useCurrent() {
   return cur;
 }
 function MobileBar() {
-  const { done, goTo, teacher, setTeacher, openCard } = useGame();
+  const { done, goTo, teacher, toggleTeacher, openCard, user, logout, openPanel } = useGame();
   const [menu, setMenu] = useState(false);
   const cur = useCurrent();
   const item = navItems.find(n => n[0] === cur);
@@ -741,13 +747,15 @@ function MobileBar() {
       <motion.div className="mSheet" role="dialog" aria-label="Unidades del curso" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', stiffness: 380, damping: 36 }}
         drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: .6 }} onDragEnd={(e, i) => { if (i.offset.y > 90 || i.velocity.y > 500) setMenu(false); }}>
         <span className="mGrip" aria-hidden="true" />
+        {user && <div className="mUser"><span>{user.offline ? 'Sin registro: tu avance no llega al profesor' : <>Hola, <b>{user.name}</b>{user.ced && ' · ' + user.ced}</>}</span><button onClick={() => { setMenu(false); logout(); }}>Salir</button></div>}
         <div className="mHead"><b>Contenido del curso</b><span className="small">{nDone} de 8 unidades completadas</span></div>
         <div className="mProg"><i style={{ width: (nDone / 8 * 100) + '%' }} /></div>
         <ul className="mList">{navItems.map(([id, t, ic]) => <li key={id}><button className={(cur === id ? 'on ' : '') + (done[id] ? 'ok' : '')} onClick={() => pick(id)}>
           <span className="mIc">{done[id] ? '✓' : ic}</span><span>{/^u\d/.test(id) && <small>Unidad {ic}</small>}{t}</span></button></li>)}</ul>
         <div className="mTools">
           <button onClick={() => { setMenu(false); openCard(); }}>Tarjeta A/B/C/D</button>
-          <button className={teacher ? 'on' : ''} onClick={() => setTeacher(!teacher)} aria-pressed={teacher}>{teacher ? 'Modo docente ✓' : 'Modo docente'}</button>
+          <button className={teacher ? 'on' : ''} onClick={() => { setMenu(false); toggleTeacher(); }} aria-pressed={teacher}>{teacher ? 'Modo docente ✓' : 'Modo docente'}</button>
+          {teacher && <button className="dark span2" onClick={() => { setMenu(false); openPanel(); }}>Panel del profesor</button>}
         </div>
         <button className="mX" onClick={() => setMenu(false)}>Cerrar</button>
       </motion.div></>}</AnimatePresence>
@@ -759,8 +767,30 @@ const words = 'Intervenciones en Desarrollo Organizacional'.split(' ');
 function App() {
   const [teams, setTeamsS] = useState(() => store.get('do-teams', [1, 2, 3, 4].map(i => ({ name: 'Equipo ' + i, pts: 0 }))));
   const [active, setActive] = useState(0);
-  const [done, setDone] = useState({});
-  const [teacher, setTeacher] = useState(false);
+  const [user, setUser] = useState(() => student.saved());
+  const [progress, setProgress] = useState(() => student.saved() ? student.localProgress() : emptyProgress());
+  const [sessPts, setSessPts] = useState({});
+  const done = progress.done || {};
+  const [teacher, setTeacher] = useState(() => !!admin.pin());
+  const [askAdmin, setAskAdmin] = useState(false);
+  const [panel, setPanel] = useState(false);
+  const toggleTeacher = () => { if (teacher) setTeacher(false); else if (admin.pin()) setTeacher(true); else setAskAdmin(true); };
+  const adminOk = () => { setAskAdmin(false); setTeacher(true); setPanel(true); };
+  const adminLogout = () => { admin.logout(); setTeacher(false); setPanel(false); };
+  const logout = () => { student.logout(); admin.logout(); location.reload(); };
+  const onStudent = r => { setUser({ token: r.token, name: r.name, ced: r.ced, offline: r.offline }); if (r.progress) setProgress(p => mergeP(p, r.progress)); };
+  // recuperar avance guardado en el servidor (otro dispositivo)
+  useEffect(() => { if (user && user.token) student.resume(user.token).then(r => { if (!r) { student.logout(); setUser(null); return; } setProgress(p => mergeP(p, r.progress)); }).catch(() => { }); }, []);
+  // guardar avance (local siempre; servidor con pausa de 1.5 s)
+  const firstSave = useRef(true);
+  useEffect(() => {
+    if (!user) return;
+    student.setLocalProgress(progress);
+    if (firstSave.current) { firstSave.current = false; return; }
+    if (!user.token) return;
+    const t = setTimeout(() => { student.save(user.token, { visited: progress.visited, done: progress.done, pts: sessPts }).catch(() => { }); }, 1500);
+    return () => clearTimeout(t);
+  }, [progress, sessPts, user]);
   const [card, setCard] = useState(false);
   const [fsFail, setFsFail] = useState(false);
   const askFull = () => toggleFull(() => setFsFail(true));
@@ -775,6 +805,15 @@ function App() {
   const openUnit = id => { setOpenU(id); jump(id, false); };
   const closeUnit = (id, scroll = true) => { setOpenU(null); if (scroll) jump(id, false); };
   const goTo = id => { if (mobile && /^u\d$/.test(id)) openUnit(id); else jump(id); };
+  const cur = useCurrent();
+  useEffect(() => {
+    if (!user || !/^(u\d|reto)$/.test(cur) || (progress.visited || {})[cur]) return;
+    if (mobile && /^u\d$/.test(cur) && openU !== cur) return;
+    const t = setTimeout(() => setProgress(p => ({ ...p, visited: { ...p.visited, [cur]: Date.now() } })), mobile ? 1500 : 5000);
+    return () => clearTimeout(t);
+  }, [cur, user, mobile, openU]);
+  const lastSec = useRef('otros');
+  useEffect(() => { const f = e => { const sec = e.target && e.target.closest && e.target.closest('section[id]'); lastSec.current = sec && /^(u[1-8]|reto)$/.test(sec.id) ? sec.id : 'otros'; }; document.addEventListener('pointerdown', f, true); document.addEventListener('keydown', f, true); return () => { document.removeEventListener('pointerdown', f, true); document.removeEventListener('keydown', f, true); }; }, []);
   useEffect(() => {
     if (!mobile) return;
     const h = e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return; const id = a.getAttribute('href').slice(1); if (/^u\d$/.test(id)) { e.preventDefault(); openUnit(id); } };
@@ -782,9 +821,13 @@ function App() {
   }, [mobile]);
   const setSession = s => { setSessionS(s); store.set('do-session', s); };
   const setTeams = t => { setTeamsS(t); store.set('do-teams', t); };
-  const ctx = useMemo(() => ({ done, teams, setTeams, active, setActive, teacher, setTeacher, session, setSession, askFull, openCard: () => setCard(true), mobile, openU, openUnit, closeUnit, goTo,
-    addXp: n => setTeamsS(ts => { const nt = ts.map((t, k) => k === active ? { ...t, pts: t.pts + n } : t); store.set('do-teams', nt); return nt; }),
-    finish: m => setDone(d => d[m] ? d : { ...d, [m]: 1 }) }), [done, teams, active, teacher, session, mobile, openU]);
+  const ctx = useMemo(() => ({ done, teams, setTeams, active, setActive, teacher, setTeacher, toggleTeacher, user, logout, openPanel: () => setPanel(true), session, setSession, askFull, openCard: () => setCard(true), mobile, openU, openUnit, closeUnit, goTo,
+    addXp: n => { const k = lastSec.current || 'otros'; setSessPts(p => ({ ...p, [k]: (p[k] || 0) + n })); setTeamsS(ts => { const nt = ts.map((t, k2) => k2 === active ? { ...t, pts: t.pts + n } : t); store.set('do-teams', nt); return nt; }); },
+    finish: m => setProgress(p => (p.done || {})[m] ? p : { ...p, done: { ...p.done, [m]: Date.now() } }) }), [done, teams, active, teacher, session, mobile, openU, user, progress]);
+  if (!user && !teacher) return <MotionConfig reducedMotion="user"><Ctx.Provider value={ctx}>
+    <Ingreso onStudent={onStudent} onTeacher={() => setAskAdmin(true)} />
+    <AnimatePresence>{askAdmin && <AdminLogin onOk={adminOk} onClose={() => setAskAdmin(false)} />}</AnimatePresence>
+  </Ctx.Provider></MotionConfig>;
   return <MotionConfig reducedMotion="user"><Ctx.Provider value={ctx}>
     <header className="coverImg" id="inicio">
       <h1 className="srOnly">Intervenciones en Desarrollo Organizacional</h1>
@@ -822,7 +865,9 @@ function App() {
     <Fuentes />
     <AnimatePresence>{card && <AnswerCard onClose={() => setCard(false)} />}</AnimatePresence>
     <FullHint show={fsFail} onClose={() => setFsFail(false)} />
-    <footer className="band"><div className="wrap small">Clase de Desarrollo Organizacional · ULICORI · Lectura base: Guízar Montúfar, <i>Desarrollo organizacional: principios y aplicaciones</i>, 4.ª ed. Los casos de empresas se resumen de información pública con fines educativos. Los puntos se reinician al recargar la página.</div></footer>
+    <AnimatePresence>{askAdmin && <AdminLogin onOk={adminOk} onClose={() => setAskAdmin(false)} />}</AnimatePresence>
+    <AnimatePresence>{panel && teacher && <AdminPanel onClose={() => setPanel(false)} onLogout={adminLogout} />}</AnimatePresence>
+    <footer className="band"><div className="wrap small">Clase de Desarrollo Organizacional · ULICORI · Lectura base: Guízar Montúfar, <i>Desarrollo organizacional: principios y aplicaciones</i>, 4.ª ed. Los casos de empresas se resumen de información pública con fines educativos. Tu avance se guarda con tu cédula y solo el profesor puede verlo.</div></footer>
   </Ctx.Provider></MotionConfig>;
 }
 
