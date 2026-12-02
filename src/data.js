@@ -98,16 +98,18 @@ export const scen = [
 export const phases = [['Solo',60,'Reflexión individual y en silencio.'],['En parejas',120,'Compartir y construir sobre las ideas del otro.'],['En cuartetos',240,'Notar coincidencias y elegir la mejor idea.'],['Todos',300,'Cada cuarteto comparte su idea más potente.']];
 
 export const quiz = [
-  ['¿Qué modelo sustenta el ciclo de una intervención de DO?',['Investigación-acción de Kurt Lewin','Matriz BCG','Las 4P del marketing'],0],
-  ['¿Cuál NO es un criterio de Argyris?',['Información válida','Compromiso interno','Control jerárquico'],2],
-  ['Project Aristotle de Google encontró como factor clave de los equipos:',['El salario','La seguridad psicológica','El talento individual'],1],
-  ['En el libro de Guízar, los enfoques de calidad de vida en el trabajo forman parte de las intervenciones:',['Estratégicas','Tecnoestructurales','De procesos humanos'],1],
-  ['La indagación apreciativa parte de:',['Las quejas','Las brechas','Las fortalezas'],2],
-  ['En Guízar, el establecimiento de objetivos y metas (goal setting) pertenece a las intervenciones de:',['Administración de recursos humanos','Procesos humanos','Estrategia'],0],
-  ['En el DO dialógico, quien facilita actúa como:',['Auditor','Anfitrión de conversaciones','Experto que dictamina'],1],
-  ['Sin línea base no podemos:',['Hacer talleres','Formar equipos','Demostrar el impacto'],2],
-  ['La dinámica 1-2-4-Todos pertenece a:',['Liberating Structures','Design thinking','OKR'],0],
-  ['Con Satya Nadella, Microsoft impulsó:',['Una jerarquía más rígida','La mentalidad de crecimiento','El stack ranking'],1]
+  ['Kurt Lewin propuso que el cambio pasa por tres etapas:', ['Planear, hacer y verificar', 'Descongelar, cambiar y recongelar', 'Atraer, retener y desarrollar'], 1],
+  ['¿Cuál es un objetivo principal del DO?', ['Reducir personal sin consultar', 'La participación de las personas', 'Eliminar las encuestas'], 1],
+  ['«Este mes el personal se siente tenso por la carga de trabajo» describe:', ['La cultura', 'El clima', 'La estructura'], 1],
+  ['El nivel más profundo de la cultura según Schein es:', ['Artefactos y símbolos', 'Valores declarados', 'Supuestos básicos'], 2],
+  ['Si 20 % respondió 4 y 15 % respondió 5, el % favorable es:', ['20 %', '35 %', '15 %'], 1],
+  ['En un FODA de RR. HH., «personal comprometido» es:', ['Fortaleza', 'Oportunidad', 'Amenaza'], 0],
+  ['Implementar un sistema de tickets es una intervención:', ['Humana', 'Estructural', 'Tecnológica'], 2],
+  ['En GROW, «¿Qué está pasando hoy?» corresponde a:', ['Meta', 'Realidad', 'Voluntad'], 1],
+  ['Parafrasear lo que dijo la otra persona es parte de:', ['La escucha activa', 'El arbitraje', 'La observación'], 0],
+  ['En la mediación:', ['Un tercero decide', 'Un tercero facilita y las partes deciden', 'Nadie conversa'], 1],
+  ['«Mejorar el clima» no es SMART porque:', ['No es medible ni tiene fecha', 'Es demasiado específico', 'No es relevante'], 0],
+  ['Una jefatura pide los nombres de quienes respondieron mal la encuesta anónima. El técnico:', ['Los entrega', 'Mantiene la confidencialidad y explica por qué', 'Entrega algunos'], 1]
 ];
 
 export const src = {

@@ -1,18 +1,24 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import * as D from './data.js';
+import * as C from './course.js';
 import { live, store } from './live.js';
 
 const LET = ['A', 'B', 'C', 'D'];
 const COLS = [['#7C3AED', '#fff'], ['#C4F82A', '#111827'], ['#111827', '#fff'], ['#f472b6', '#111827']];
 
+const toQ = arr => arr.map(x => Array.isArray(x) ? { q: x[0], o: x[1], c: x[2] } : x);
+const sets = {
+  quiz: ['Reto final', toQ(D.quiz)], scen: ['Unidad 4 · ¿Qué intervención elegir?', D.scen], fam: ['Familias', D.famQuiz],
+  u1: ['Unidad 1 · ¿Es DO?', C.u1yn], u2: ['Unidad 2 · Encuesta de clima', C.surveyQ], u3: ['Unidad 3 · Diagnóstico', C.goodQ], u4: ['Unidad 4 · Coaching GROW', C.growQ],
+  u5: ['Unidad 5 · Escucha activa', C.listenQ], u6: ['Unidad 6 · Técnicas de resolución', C.techQ], u6c: ['Unidad 6 · Comunicación no violenta', C.cnvQ],
+  u7: ['Unidad 7 · Objetivos SMART', C.smartQ], u8: ['Unidad 8 · Dilemas éticos', C.ethicsQ]
+};
 export function getQ(key) {
   if (!key) return null;
-  const [kind, n] = key.split('-'); const i = +n;
-  if (kind === 'quiz' && D.quiz[i]) return { text: D.quiz[i][0], o: D.quiz[i][1], c: D.quiz[i][2], label: `Reto final · pregunta ${i + 1}` };
-  if (kind === 'fam' && D.famQuiz[i]) return { text: D.famQuiz[i].q, o: D.famQuiz[i].o, c: D.famQuiz[i].c, label: `Familias · síntoma ${i + 1}` };
-  if (kind === 'scen' && D.scen[i]) return { text: D.scen[i].q, o: D.scen[i].o, c: D.scen[i].c, label: `¿Qué intervención elegir? · escenario ${i + 1}` };
-  return null;
+  const k = key.lastIndexOf('-'); const kind = key.slice(0, k), i = +key.slice(k + 1);
+  const s = sets[kind]; if (!s || !s[1][i]) return null;
+  const x = s[1][i]; return { text: x.q, o: x.o, c: x.c, label: `${s[0]} · pregunta ${i + 1}` };
 }
 
 export default function Student({ code: code0 }) {

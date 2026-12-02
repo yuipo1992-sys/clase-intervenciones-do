@@ -4,6 +4,8 @@ import { live, joinUrl } from './live.js';
 import { motion, AnimatePresence, LayoutGroup, Reorder, MotionConfig, animate, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import * as D from './data.js';
+import * as C from './course.js';
+import { Unit1, Unit2, Unit3, Unit4, Unit5, Unit6, Unit7, Unit8, WeekMap, Grading, DiagRubric, Biblio } from './units.jsx';
 
 const LET = ['A', 'B', 'C', 'D'];
 const store = { get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
@@ -220,9 +222,9 @@ function TopBar() {
       <motion.a href="#marcador" key={t.pts + '-' + active} className="xp" initial={{ scale: 1.25 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 12 }} title="Equipo que juega ahora">★ {t.name}: {t.pts}</motion.a>
       <button className="tb" onClick={openCard}>Tarjeta</button>
       <button className={'tb' + (teacher ? ' on' : '')} onClick={() => setTeacher(!teacher)} aria-pressed={teacher}>{teacher ? 'Docente ✓' : 'Docente'}</button>
-      <button className={'tb fsBtn' + (isFull ? ' on' : '')} onClick={askFull} aria-pressed={isFull} title="Pantalla completa (tecla F)"><span className="fsIco" aria-hidden="true" />{isFull ? 'Salir' : 'Pantalla completa'}</button>
+      <button className={'tb fsBtn' + (isFull ? ' on' : '')} onClick={askFull} aria-pressed={isFull} title="Pantalla completa (tecla F)"><span className="fsIco" aria-hidden="true" /><span className="fsTxt">{isFull ? 'Salir' : 'Pantalla completa'}</span></button>
     </div>
-    <nav className="scroll" aria-label="Módulos"><a href="#ruleta">Ruleta</a><a href="#marcador">Marcador</a><a href="#sala">Sala en vivo</a><a href="#ruta">Ruta</a>{D.mods.map(m => <a key={m[0]} href={'#' + m[0]}>{m[1]}</a>)}<a href="#eval">Evaluación</a><a href="#fuentes">Fuentes</a></nav>
+    <nav className="scroll" aria-label="Módulos"><a href="#ruleta">Ruleta</a><a href="#marcador">Marcador</a><a href="#sala">Sala en vivo</a><a href="#ruta">Ruta</a>{C.units.map((m, i) => <a key={m[0]} href={'#' + m[0]}>{i + 1}. {m[1].replace('¿Qué es el desarrollo organizacional?', 'Fundamentos del DO')}</a>)}<a href="#reto">Reto final</a><a href="#eval">Evaluación</a><a href="#fuentes">Fuentes</a></nav>
   </div></div>;
 }
 
@@ -498,7 +500,7 @@ function Timer() {
 }
 
 /* ---------- caso ---------- */
-function Caso() {
+function Caso({ noTimer }) {
   const [rv, setRv] = useState(false);
   const items = [['Administración de recursos humanos:', ' en noviembre de 2013, aún antes de Nadella, eliminó el stack ranking: «no más curva» y más énfasis en el trabajo en equipo.'], ['Estratégica y cultural:', ' desde 2014, con Satya Nadella como CEO, impulsó la «mentalidad de crecimiento» (Carol Dweck): pasar de «saberlo todo» a «aprenderlo todo».'], ['Propósito:', ' en julio de 2015 presentó una nueva misión: empoderar a cada persona y organización del planeta para lograr más.'], ['Estrategia:', ' preparó a la empresa para un mundo de móvil y nube, con nuevas alianzas.']];
   return <div className="block">
@@ -508,7 +510,7 @@ function Caso() {
       <div className="card bgw"><p className="kicker">La situación</p><ul className="clean"><li>Un sistema de evaluación con curva forzada (<i>stack ranking</i>) obligaba a clasificar a una parte del equipo como bajo desempeño.</li><li>Competencia interna fuerte y divisiones en silos.</li><li>La empresa llegó tarde a la ola de los teléfonos inteligentes.</li></ul></div>
       <div className="card pink"><p className="kicker" style={{ color: 'inherit' }}>Reto en equipos</p><ol className="clean"><li>Formulen dos hipótesis de diagnóstico.</li><li>Elijan una intervención de procesos humanos (Guízar, caps. 7-8) y una de recursos humanos o estratégica (caps. 11-15).</li><li>Definan dos indicadores para medir el impacto.</li></ol></div>
     </div>
-    <Timer />
+    {!noTimer && <Timer />}
     <div className="row mt2"><motion.button className="dark" onClick={() => { setRv(!rv); if (!rv) party(60); }} whileTap={{ scale: .95 }}>{rv ? 'Ocultar lo que hizo Microsoft' : 'Revelar qué hizo Microsoft'}</motion.button></div>
     <AnimatePresence>{rv && <motion.div className="card bgw mt" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} style={{ overflow: 'hidden' }}>
       <p className="kicker">Lo que hizo la empresa</p>
@@ -519,7 +521,7 @@ function Caso() {
 }
 
 /* ---------- lienzo práctico ---------- */
-const canvasFields = [['org', 'Organización', 'Centro de servicios de una transnacional en Heredia'], ['sin', 'Síntoma observado', 'Dos equipos del mismo proceso se culpan por los atrasos en la atención al cliente.'], ['niv', 'Nivel', 'Intergrupal', ['Individuo', 'Equipo', 'Intergrupal', 'Organización']], ['fam', 'Familia (Guízar)', 'Procesos humanos', ['Procesos humanos', 'Tecnoestructurales', 'Administración de recursos humanos', 'Estratégicas']], ['int', 'Intervención propuesta', 'Taller de mapeo conjunto del proceso y acuerdos de trabajo entre equipos'], ['a', 'Indicador antes (línea base)', 'Tiempo promedio de resolución y encuesta de colaboración'], ['d', 'Indicador durante', 'Asistencia a sesiones y avance de acuerdos'], ['p', 'Indicador después', 'Variación del tiempo de resolución y de la encuesta']];
+const canvasFields = [['org', 'Organización', 'Centro de servicios de una transnacional en Heredia'], ['sin', 'Síntoma observado', 'Dos equipos del mismo proceso se culpan por los atrasos en la atención al cliente.'], ['niv', 'Nivel', 'Intergrupal', ['Individuo', 'Equipo', 'Intergrupal', 'Organización']], ['fam', 'Tipo de intervención', 'De procesos', ['Estructural', 'De procesos', 'Tecnológica', 'Humana']], ['obj', 'Objetivo SMART', 'Reducir de 5 a 2 días el tiempo promedio de resolución entre ambos equipos, antes del 30 de junio'], ['int', 'Intervención propuesta', 'Taller de mapeo conjunto del proceso y acuerdos de trabajo entre equipos'], ['a', 'Indicador antes (línea base)', 'Tiempo promedio de resolución y encuesta de colaboración'], ['d', 'Indicador durante', 'Asistencia a sesiones y avance de acuerdos'], ['p', 'Indicador después', 'Variación del tiempo de resolución y de la encuesta']];
 function Lienzo() {
   const [v, setV] = useState(() => Object.fromEntries(canvasFields.map(f => [f[0], f[2]])));
   const [msg, setMsg] = useState('');
@@ -550,7 +552,7 @@ function Quiz() {
   useEffect(() => { if (left <= 0 && a === null) setA(-1); }, [left]);
   const q = D.quiz[qi];
   const answer = j => { if (a !== null) return; setA(j); if (j === q[2]) { setScore(s => s + 1); addXp(10); } };
-  const next = () => { if (a === null) { setA(-1); return; } if (qi < D.quiz.length - 1) { setQi(qi + 1); setA(null); setLeft(20); setWho(''); } else { setEnd(true); finish('m8'); party(score >= 8 ? 250 : 110); } };
+  const next = () => { if (a === null) { setA(-1); return; } if (qi < D.quiz.length - 1) { setQi(qi + 1); setA(null); setLeft(20); setWho(''); } else { setEnd(true); finish('reto'); party(score >= 8 ? 250 : 110); } };
   const restart = () => { setQi(0); setScore(0); setA(null); setLeft(20); setEnd(false); setWho(''); };
   const pickWho = () => { let k = 0; const t = setInterval(() => { setWho(D.people[Math.floor(Math.random() * D.people.length)][1]); if (++k > 12) clearInterval(t); }, 70); };
   return <div className="game block" ref={box}><div className="quiz">
@@ -603,18 +605,18 @@ function Intel() {
 }
 
 /* ---------- rúbrica ---------- */
-function Rubrica() {
-  const [sc, setSc] = useState(() => Array(D.rubric.length).fill(null));
-  const tot = sc.reduce((s, v) => s + (v || 0), 0), max = D.rubric.length * 4, full = sc.every(v => v !== null);
+function Rubrica({ data = D.rubric, title = 'Rúbrica para evaluar el lienzo' }) {
+  const [sc, setSc] = useState(() => Array(data.length).fill(null));
+  const tot = sc.reduce((s, v) => s + (v || 0), 0), max = data.length * 4, full = sc.every(v => v !== null);
   return <div className="block">
-    <h3 className="h28">Rúbrica para evaluar el lienzo</h3>
+    <h3 className="h28">{title}</h3>
     <p className="small mt">Toca el nivel que alcanzó el equipo en cada criterio. La nota se calcula sola sobre 100.</p>
-    <div className="rub mt">{D.rubric.map((r, i) => <div key={i} className="rubRow">
+    <div className="rub mt">{data.map((r, i) => <div key={i} className="rubRow">
       <p className="rubC">{r[0]}</p>
       <div className="rubLv">{D.levels.map((l, k) => <button key={k} className={'lv' + (sc[i] === l[1] ? ' on' : '')} onClick={() => setSc(sc.map((v, j) => j === i ? l[1] : v))} aria-pressed={sc[i] === l[1]}>
         <b>{l[0]} · {l[1]}</b><span>{r[1][k]}</span></button>)}</div>
     </div>)}</div>
-    <div className="rubTot"><span>Puntaje: <b>{tot} / {max}</b></span><motion.span key={tot} className="nota" initial={{ scale: 1.3 }} animate={{ scale: 1 }}>Nota: {full ? Math.round(100 * tot / max) : '—'}</motion.span><button onClick={() => setSc(Array(D.rubric.length).fill(null))}>Limpiar</button></div>
+    <div className="rubTot"><span>Puntaje: <b>{tot} / {max}</b></span><motion.span key={tot} className="nota" initial={{ scale: 1.3 }} animate={{ scale: 1 }}>Nota: {full ? Math.round(100 * tot / max) : '—'}</motion.span><button onClick={() => setSc(Array(data.length).fill(null))}>Limpiar</button></div>
   </div>;
 }
 
@@ -623,14 +625,18 @@ function Evaluacion() {
   const { teacher } = useGame();
   const [show, setShow] = useState(false);
   const [msg, setMsg] = useState('');
-  const text = () => 'Prueba corta · Intervenciones en Desarrollo Organizacional\nNombre: ____________________\n\n' + D.test.map((t, i) => `${i + 1}. ${t.q}` + (t.t === 'mc' ? '\n' + t.o.map((o, j) => `   ${LET[j]}) ${o}`).join('\n') : '\n   ______________________________________\n   ______________________________________')).join('\n\n');
+  const text = () => 'Prueba corta · Intervenciones en Desarrollo Organizacional\nNombre: ____________________\n\n' + C.finalTest.map((t, i) => `${i + 1}. ${t.q}` + (t.t === 'mc' ? '\n' + t.o.map((o, j) => `   ${LET[j]}) ${o}`).join('\n') : '\n   ______________________________________\n   ______________________________________')).join('\n\n');
   const copy = async () => { try { await navigator.clipboard.writeText(text()); setMsg('Prueba copiada: pégala en un documento para imprimir.'); } catch (e) { setMsg('No se pudo copiar.'); } };
   return <section className="band mod tint" id="eval"><div className="wrap">
-    <div className="modHead"><div><p className="modNum">Cierre</p><h2>Evaluación: prueba corta con casos</h2></div></div>
-    <Guide g="eval" />
-    <p className="lead">Ocho preguntas basadas en casos. El solucionario solo se puede mostrar en modo docente.</p>
+    <div className="modHead"><div><p className="modNum">Evaluación de los aprendizajes</p><h2>Cómo se evalúa el curso</h2></div></div>
+    <p className="lead">Distribución oficial del programa TEC-RH-06.</p>
+    <Grading />
+    <div className="grid2 mt2"><div className="card bgw"><p className="kicker">Proyecto grupal (35 %)</p><p>Propuesta de intervención trabajada en las unidades 4 y 7. Su rúbrica está en la unidad 7.</p></div><div className="card bgw"><p className="kicker">Participación (20 %)</p><ul className="clean"><li>Asistencia y puntualidad a las sesiones virtuales.</li><li>Participación en juegos, dinámicas y role-play.</li><li>Aportes en foros y discusiones.</li><li>Respeto y escucha hacia los compañeros.</li></ul></div></div>
+    <DiagRubric />
+    <h3 className="h28 mt2">Evaluación final (20 %): prueba con casos</h3>
+    <p className="lead">Trece preguntas de todas las unidades. El solucionario solo se muestra en modo docente.</p>
     <div className="row mt"><button onClick={copy}>Copiar la prueba para imprimir</button>{teacher && <button className="dark" onClick={() => setShow(!show)}>{show ? 'Ocultar solucionario' : 'Mostrar solucionario'}</button>}<span className="small" aria-live="polite">{msg}</span></div>
-    <ol className="testL mt2">{D.test.map((t, i) => <li key={i} className="card bgw">
+    <ol className="testL mt2">{C.finalTest.map((t, i) => <li key={i} className="card bgw">
       <p style={{ fontWeight: 600 }}>{t.q}</p>
       {t.t === 'mc' ? <ul className="tOpts">{t.o.map((o, j) => <li key={j} className={show && j === t.c ? 'ok' : ''}><span className="lt">{LET[j]}</span>{o}</li>)}</ul> : <div className="lines" aria-hidden="true" />}
       <AnimatePresence>{show && teacher && <motion.p className="sol" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}><b>Solucionario:</b> {t.t === 'mc' ? `${LET[t.c]}) ${t.o[t.c]}. ` : ''}{t.why}</motion.p>}</AnimatePresence>
@@ -640,8 +646,9 @@ function Evaluacion() {
 
 function Fuentes() {
   return <section className="band" id="fuentes"><div className="wrap">
-    <h2>Fuentes de los casos</h2>
-    <p className="lead">Los casos de empresas se verificaron con estas fuentes públicas.</p>
+    <h2>Bibliografía y fuentes</h2>
+    <div className="mt2"><Biblio /></div>
+    <p className="kicker mt2">Fuentes de los casos de empresas</p>
     <ul className="srcList mt">{Object.keys(D.src).map(k => <li key={k}><a href={D.src[k][1]} target="_blank" rel="noopener noreferrer">{D.src[k][0]}</a></li>)}</ul>
   </div></section>;
 }
@@ -674,11 +681,11 @@ function App() {
       <div className="wrap coverIn">
         <motion.p className="coverK" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .1 }}>Clase de Desarrollo Organizacional · ULICORI</motion.p>
         <h1 className="coverT" aria-label="Intervenciones en Desarrollo Organizacional">{words.map((w, i) => <motion.span key={i} className="w" initial={{ y: 60, opacity: 0, rotate: 5 }} animate={{ y: 0, opacity: 1, rotate: 0 }} transition={{ delay: .2 + i * .1, type: 'spring', stiffness: 180, damping: 15 }}>{w}</motion.span>)}</h1>
-        <motion.p className="coverSub" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .8 }}>Del cambio planeado a las prácticas actuales: teoría, casos reales de transnacionales y juegos de aprendizaje.</motion.p>
+        <motion.p className="coverSub" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .8 }}>Curso TEC-RH-06 · 4 semanas · 8 unidades. Fundamentos, cultura y clima, diagnóstico, intervenciones, comunicación, conflictos, planes de mejora y el rol del técnico de RR. HH.</motion.p>
         <motion.div className="coverMeta" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }}>
           <div><span>Profesor</span><b>Bryan Gómez Mosquera</b></div>
           <div><span>Universidad</span><b>Universidad Libre de Costa Rica</b></div>
-          <div><span>Lectura base</span><b>Guízar Montúfar, 4.ª ed.</b></div>
+          <div><span>Modalidad</span><b>Virtual · teórico-práctico</b></div>
         </motion.div>
         <div className="coverBtns"><motion.a href="#ruleta" className="coverBtn" initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.2, type: 'spring' }} whileHover={{ scale: 1.05 }} whileTap={{ scale: .96 }}>Comenzar con la ruleta rompehielos <motion.span animate={{ y: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.4 }}>↓</motion.span></motion.a><motion.button className="coverFs" onClick={ctx.askFull} initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.3, type: 'spring' }} whileHover={{ scale: 1.05 }} whileTap={{ scale: .96 }}><span className="fsIco" aria-hidden="true" />Pantalla completa</motion.button></div>
       </div>
@@ -694,82 +701,22 @@ function App() {
     <LivePanel />
     <main>
       <section className="band" id="ruta"><div className="wrap">
-        <h2>Ruta de aprendizaje</h2>
-        <p className="lead">Cada módulo tiene tres momentos: <b>Aprendo</b> (la idea), <b>Veo</b> (un caso real de una transnacional) y <b>Practico</b> (un juego que suma puntos al grupo). Las estaciones se marcan con ✓ al completar su juego.</p>
-        <Route />
-        <div className="card bookCard mt2">
-          <p className="kicker">Lectura base</p><h3 className="h26">Guízar Montúfar, R. <i>Desarrollo organizacional: principios y aplicaciones</i> (4.ª ed.). McGraw-Hill.</h3>
-          <p className="small mt">Así se conecta cada sección del libro con los módulos. Los módulos marcados como complemento actualizan el tema con prácticas recientes que van más allá del libro.</p>
-          <div className="bookGrid mt">{D.book.map((b, i) => <motion.div key={i} className={'bk' + (i === 7 ? ' extra' : '')} whileHover={{ y: -4, rotate: i % 2 ? .6 : -.6 }} transition={spring}>
-            <p className="bkSec">{b[0]}</p><p className="small">{b[1]}</p><p className="bkMod">Módulo {b[2]}</p></motion.div>)}</div>
-        </div>
-        <div className="grid3 mt2">{['Explicar qué es una intervención en DO y qué la hace efectiva.', 'Clasificar intervenciones por familia, nivel y enfoque, según Guízar.', 'Diseñar y medir una intervención para un caso real.'].map((t, i) => <div key={i} className="card"><span className="tag">Al terminar podrás</span><p>{t}</p></div>)}</div>
+        <h2>Ruta del curso</h2>
+        <p className="lead">Cuatro semanas, dos unidades por semana. Cada unidad tiene tres momentos: <b>Aprendo</b> (la teoría), <b>Veo</b> (un ejemplo real) y <b>Practico</b> (juegos y actividades que suman puntos). Las unidades se marcan con ✓ al completar sus juegos.</p>
+        <WeekMap />
+        <div className="grid3 mt2">{['Comprender los fundamentos y objetivos del desarrollo organizacional y su aplicación práctica.', 'Identificar herramientas de diagnóstico organizacional y estrategias de intervención.', 'Diseñar propuestas simples de mejora del clima, la comunicación y el trabajo en equipo.'].map((t, i) => <div key={i} className="card"><span className="tag">Objetivo específico {i + 1}</span><p>{t}</p></div>)}</div>
+        <div className="card bookCard mt2"><p className="kicker">Objetivo general del curso</p><p className="def" style={{ fontSize: 'clamp(19px,2vw,24px)' }}>Aplicar intervenciones básicas en el desarrollo organizacional para fomentar mejoras en la cultura, el clima laboral y la efectividad de los equipos dentro de las organizaciones.</p></div>
       </div></section>
-
-      <Module id="m1" n={1} title="¿Qué es una intervención?" book="Guízar · Sección I, caps. 1 y 2">
-        <div className="grid2 block">
-          <div><p className="kicker">Aprendo</p><p className="def">Un conjunto de acciones planificadas y secuenciadas para ayudar a una organización a mejorar su efectividad.</p><p className="small mt">Definición basada en Cummings y Worley, <i>Organization Development and Change</i>; contrástenla con la definición de Guízar en el capítulo 1.</p></div>
-          <div className="card pink"><p className="kicker" style={{ color: 'inherit' }}>Tres criterios de Chris Argyris</p><ul className="clean"><li><b>Información válida:</b> decisiones basadas en datos reales del sistema.</li><li><b>Elección libre e informada:</b> las personas entienden el cambio y deciden cómo participar.</li><li><b>Compromiso interno:</b> el grupo se apropia del cambio y lo sostiene sin depender del consultor.</li></ul></div>
-        </div>
-        <div className="block"><p className="kicker">Glosario · toca cada tarjeta para voltearla</p><div className="flips">{D.terms.map(t => <Flip key={t[0]} front={t[0]} back={t[1]} />)}</div></div>
-        <Game title="Juego: ¿es una intervención de DO?" hint="Decide para cada situación. Pista: piensa en los criterios de Argyris y en si hay un proceso, no un evento suelto."><MCQ items={D.yn} mod="m1" cols /></Game>
-        <Recap items={['Una intervención es un proceso planificado, no un evento suelto.', 'Para que funcione necesita información válida, elección libre e informada y compromiso interno (Argyris).', 'Lectura: Guízar, capítulos 1 y 2.']} />
-      </Module>
-
-      <Module id="m2" n={2} title="El ciclo de una intervención" book="Guízar · cap. 3 (cambio planeado), cap. 5 (instrumentos para recopilar información) y cap. 6 (consultoría en DO)" tone="tint">
-        <p className="lead">Se basa en la investigación-acción de Kurt Lewin. Toca cada estación del anillo o recórrelas en secuencia.</p>
-        <Cycle /><OrderGame />
-        <Recap items={['El ciclo tiene seis etapas: entrada, diagnóstico, retroalimentación, planificación, intervención y evaluación.', 'Devolver los datos a las personas ya genera cambio.', 'La evaluación alimenta un nuevo diagnóstico: el ciclo se repite.']} />
-      </Module>
-
-      <Module id="m3" n={3} title="Dos maneras de intervenir" book="Complemento actual, fuera del libro base">
-        <p className="lead">Gervase Bushe y Robert Marshak distinguen el DO diagnóstico del DO dialógico. En la práctica se combinan: primero datos, luego conversaciones para co-crear.</p>
-        <Enfoques />
-        <Game title="Juego: ¿diagnóstico o dialógico?" hint="Arrastra cada ficha a su enfoque. En teléfono: toca una ficha y luego toca el recuadro."><SortGame id="g3" mod="m3" pts={30} bins={[['diag', 'DO diagnóstico'], ['dial', 'DO dialógico']]} items={[['Encuesta de clima con análisis de brechas', 'diag'], ['World Café sobre el futuro del área', 'dial'], ['El consultor entrega un informe con recomendaciones', 'diag'], ['Partir de la pregunta: ¿cómo somos en nuestro mejor momento?', 'dial'], ['Auditoría de procesos', 'diag'], ['Open Space con cientos de personas', 'dial']]} /></Game>
-        <Recap items={['Diagnóstico: parte de un problema y de datos; quien facilita actúa como experto.', 'Dialógico: parte de una pregunta y de conversaciones; quien facilita es anfitrión.', 'En la práctica se combinan.']} />
-      </Module>
-
-      <Module id="m4" n={4} title="Cuatro familias de intervención" book="Guízar · Secciones III a VI, caps. 7 a 15" tone="tint">
-        <p className="lead">Guízar organiza las intervenciones en cuatro familias, en línea con la clasificación de Cummings y Worley. Aquí aprenderás a reconocer cada una por lo que cambia y por los síntomas que atiende.</p>
-        <Familias />
-        <Game title="Juego: ¿qué familia atiende este síntoma?" hint="Usa la pregunta para diagnosticar de cada familia."><MCQ items={D.famQuiz} mod="m4x" cols livePrefix="fam" /></Game>
-        <Game title="Juego: clasifica las intervenciones" hint="Lleva cada intervención a su familia según la organización del libro de Guízar. Pista: revisen la lectura base."><SortGame id="g4" mod="m4" pts={50} bins={[['ph', 'Procesos humanos'], ['te', 'Tecnoestructurales'], ['rh', 'Administración de RR. HH.'], ['es', 'Estratégicas']]} items={[['Formación de equipos (team building)', 'ph'], ['Seguridad psicológica en equipos (Google)', 'ph'], ['Enfoques de calidad de vida en el trabajo', 'te'], ['Tribus y squads ágiles (ING)', 'te'], ['Establecimiento de objetivos y metas (goal setting)', 'rh'], ['Sistema de recompensas y desarrollo de carrera', 'rh'], ['Administración del estrés', 'rh'], ['Check-in de desempeño (Adobe)', 'rh'], ['Administración del cambio estratégico', 'es'], ['Cambio estratégico con Satya Nadella (Microsoft)', 'es']]} /></Game>
-        <Recap items={['Procesos humanos cambia cómo interactúan las personas.', 'Tecnoestructurales cambia cómo está organizado el trabajo.', 'Administración de RR. HH. cambia los sistemas de metas, recompensas, carrera y bienestar.', 'Estratégicas cambia el rumbo de toda la organización frente a su entorno.', 'Primero identifica dónde está el problema; luego eliges la familia.']} />
-      </Module>
-
-      <Module id="m5" n={5} title="Indagación apreciativa" book="Complemento actual, fuera del libro base" tone="pinkBand">
-        <p className="lead" style={{ color: 'inherit' }}>Enfoque dialógico de David Cooperrider. Parte de las fortalezas, no de los problemas: la forma de preguntar ya cambia la conversación. Sus cuatro fases forman el ciclo 4-D.</p>
-        <div className="dGrid block">{D.dd.map((d, i) => <motion.div key={i} className="card bgw dCard" whileHover={{ y: -6, rotate: i % 2 ? 1 : -1 }} transition={spring}><span className="dNum">{d[0][0]}</span><span className="tag">Fase {i + 1}</span><h3 className="h26">{d[0]}</h3><p className="mt" style={{ fontWeight: 600 }}>«{d[1]}»</p><p className="small mt">{d[2]}</p></motion.div>)}</div>
-        <p className="small mt" style={{ color: 'inherit' }}>Veo: la literatura de Cooperrider y Whitney documenta su uso en empresas como Hunter Douglas y Roadway Express.</p>
-        <div style={{ color: 'var(--ink)' }}><Game title="Juego: reformula en clave apreciativa" hint="Elige la mejor versión apreciativa de cada pregunta."><MCQ items={D.appr} mod="m5" /></Game></div>
-        <Recap items={['La indagación apreciativa parte de lo que funciona.', 'Sus fases son Descubrir, Soñar, Diseñar y Destino.', 'Cambiar la pregunta cambia la conversación.']} />
-      </Module>
-
-      <Module id="m6" n={6} title="Herramientas actuales e IA" book="Relacionado con Guízar · cap. 16 (tendencias del DO)">
-        <p className="lead">Ninguna herramienta es una intervención por sí misma: lo es cuando responde a un diagnóstico y tiene un objetivo claro. Toca cada tarjeta.</p>
-        <div className="flips wide block">{D.tools.map(t => <Flip key={t[0]} front={t[0]} back={t[1]} h={200} />)}</div>
-        <div className="grid2 block">
-          <div className="card"><p className="kicker">Oportunidades de la IA en DO</p><ul className="clean"><li>Analizar en minutos los comentarios abiertos de una encuesta global.</li><li>Pasar de diagnósticos anuales a pulsos frecuentes.</li><li>Rutas de aprendizaje personalizadas.</li><li>Practicar conversaciones difíciles con simulaciones.</li></ul></div>
-          <div className="card pink"><p className="kicker" style={{ color: 'inherit' }}>Cuidados indispensables</p><ul className="clean"><li>Privacidad y consentimiento: en Costa Rica rige la Ley N.° 8968 de protección de datos personales, además de las normas de cada país donde opera la empresa.</li><li>Sesgos en los datos y algoritmos.</li><li>Transparencia sobre qué se mide y para qué.</li><li>La decisión final sobre las personas es humana.</li></ul></div>
-        </div>
-        <Game title="Juego: ¿uso ético o riesgoso de la IA?" hint="Clasifica cada práctica."><SortGame id="g6" mod="m6" pts={30} bins={[['ok', 'Uso ético'], ['risk', 'Uso riesgoso']]} items={[['Analizar comentarios anónimos de una encuesta con consentimiento', 'ok'], ['Usar IA para preparar la agenda de un taller', 'ok'], ['Informar a las personas qué datos se usan y para qué', 'ok'], ['Monitorear chats privados para medir el compromiso', 'risk'], ['Despedir según la predicción de un algoritmo sin revisión humana', 'risk'], ['Usar datos históricos sesgados sin revisarlos', 'risk']]} /></Game>
-        <Recap items={['Una herramienta solo es intervención si responde a un diagnóstico y a un objetivo.', 'La IA acelera el diagnóstico, pero exige privacidad, consentimiento, transparencia y decisión humana.']} />
-      </Module>
-
-      <Module id="m7" n={7} title="Caso real y práctica" book="Integra Guízar · cap. 15 (administración del cambio estratégico)" tone="tint">
-        <Game title="Juego: ¿qué intervención elegir?" hint="Regla práctica: intervén en el nivel donde se origina el problema. Escenarios de ejemplo en transnacionales."><MCQ items={D.scen} mod="m7" cols livePrefix="scen" /></Game>
-        <Caso /><Intel /><Lienzo /><Rubrica />
-        <Recap items={['Se interviene en el nivel donde se origina el problema.', 'Microsoft combinó intervenciones de recursos humanos y estratégicas.', 'Toda intervención necesita indicadores antes, durante y después.']} />
-      </Module>
-
-      <Module id="m8" n={8} title="Reto relámpago final" book="Repaso de toda la clase">
-        <p className="lead">Diez preguntas con 20 segundos cada una. Usa «¿Quién responde?» para escoger a alguien del grupo al azar.</p>
+      <Unit1 /><Unit2 /><Unit3 /><Unit4 /><Unit5 /><Unit6 /><Unit7 /><Unit8 />
+      <section className="band mod" id="reto"><div className="wrap">
+        <div className="modHead"><div><p className="modNum">Cierre del curso</p><h2>Reto relámpago final</h2></div></div>
+        <p className="lead">Doce preguntas de todo el curso, con 20 segundos cada una. Usa «¿Quién responde?» o la sala en vivo.</p>
         <Quiz />
         <div className="grid2 block">
-          <div><h3 className="h28">Ideas para llevarse</h3><ul className="clean big">{['Intervenir es un proceso, no un evento aislado.', 'Guízar ordena las intervenciones en cuatro familias: procesos humanos, tecnoestructurales, de recursos humanos y estratégicas.', 'El enfoque diagnóstico y el dialógico se complementan.', 'Las personas apoyan lo que ayudan a crear.'].map((t, i) => <li key={i}>{t}</li>)}</ul></div>
+          <div><h3 className="h28">Ideas para llevarse</h3><ul className="clean big">{['El DO es un proceso planificado y participativo, no un evento aislado.', 'Primero se diagnostica el clima con datos; luego se interviene.', 'Las intervenciones pueden ser estructurales, de procesos, tecnológicas o humanas.', 'Comunicación, escucha y manejo de conflictos sostienen a los equipos.', 'Todo plan necesita objetivos SMART, indicadores y seguimiento.', 'El técnico de RR. HH. acompaña el cambio con ética y confidencialidad.'].map((t, i) => <li key={i}>{t}</li>)}</ul></div>
           <Exit />
         </div>
-      </Module>
+      </div></section>
     </main>
     <Evaluacion />
     <Fuentes />
@@ -780,3 +727,4 @@ function App() {
 }
 
 export default App;
+export { useGame, Game, Flip, Tabs, MCQ, SortGame, Recap, Src, LET, spring, party, shuffle, Timer, Caso, Intel, Lienzo, Rubrica, Familias, Enfoques, Cycle };
