@@ -31,7 +31,16 @@ function Activity({ title, from, children }) {
 }
 function Copy({ text, label = 'Copiar' }) {
   const [m, setM] = useState('');
-  const go = async () => { try { await navigator.clipboard.writeText(typeof text === 'function' ? text() : text); setM('Copiado.'); } catch (e) { setM('No se pudo copiar.'); } };
+  const go = async () => {
+    const t = typeof text === 'function' ? text() : text;
+    try { await navigator.clipboard.writeText(t); setM('Copiado.'); return; } catch (e) { /* respaldo abajo */ }
+    try {
+      const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy'); document.body.removeChild(ta);
+      setM(ok ? 'Copiado.' : 'No se pudo copiar: mantén presionado el texto para copiarlo.');
+    } catch (e) { setM('No se pudo copiar: mantén presionado el texto para copiarlo.'); }
+  };
   return <span className="row"><button onClick={go}>{label}</button><span className="small" aria-live="polite">{m}</span></span>;
 }
 function OrderList({ id, items, mod, pts = 20, label }) {

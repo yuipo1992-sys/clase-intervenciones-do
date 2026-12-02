@@ -8,6 +8,16 @@ import * as C from './course.js';
 import portada from './portada.jpg';
 import { Unit1, Unit2, Unit3, Unit4, Unit5, Unit6, Unit7, Unit8, WeekMap, Grading, DiagRubric, Biblio } from './units.jsx';
 
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* respaldo */ }
+  try {
+    const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy'); document.body.removeChild(ta); return ok;
+  } catch (e) { return false; }
+}
+
+
 const LET = ['A', 'B', 'C', 'D'];
 const store = { get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
@@ -526,7 +536,7 @@ const canvasFields = [['org', 'Organización', 'Centro de servicios de una trans
 function Lienzo() {
   const [v, setV] = useState(() => Object.fromEntries(canvasFields.map(f => [f[0], f[2]])));
   const [msg, setMsg] = useState('');
-  const copy = async () => { try { await navigator.clipboard.writeText(canvasFields.map(f => `${f[1]}: ${v[f[0]]}`).join('\n')); setMsg('Ficha copiada.'); } catch (e) { setMsg('No se pudo copiar; selecciónala manualmente.'); } };
+  const copy = async () => { setMsg(await copyText(canvasFields.map(f => `${f[1]}: ${v[f[0]]}`).join('\n')) ? 'Ficha copiada.' : 'No se pudo copiar; selecciónala manualmente.'); };
   return <div className="block">
     <h3 className="h28">Práctica: diseña tu intervención</h3>
     <p className="small mt">Completa el lienzo con una organización real o imaginaria. La ficha se arma sola. Viene llena con un ejemplo para que veas cómo se usa.</p>
@@ -534,7 +544,7 @@ function Lienzo() {
       <form className="form" onSubmit={e => e.preventDefault()}>{canvasFields.map(f => <label key={f[0]}>{f[1]}
         {f[3] ? <select id={'c-' + f[0]} value={v[f[0]]} onChange={e => setV({ ...v, [f[0]]: e.target.value })}>{f[3].map(o => <option key={o}>{o}</option>)}</select>
           : <input id={'c-' + f[0]} value={v[f[0]]} onChange={e => setV({ ...v, [f[0]]: e.target.value })} />}</label>)}</form>
-      <div><motion.div className="plan" layout>
+      <div className="planCol"><motion.div className="plan" layout>
         <p className="planK">Ficha de intervención</p>
         <AnimatePresence mode="wait"><motion.h3 key={v.int} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="h24">{v.int || 'Intervención por definir'}</motion.h3></AnimatePresence>
         <dl>{canvasFields.filter(f => f[0] !== 'int').map(f => <React.Fragment key={f[0]}><dt>{f[1]}</dt><dd>{v[f[0]] || '—'}</dd></React.Fragment>)}</dl>
@@ -584,7 +594,7 @@ function Exit() {
   const [list, setList] = useState(null);
   const load = async () => { try { setList(await live.exits(session.code, session.pin)); } catch (e) { setList([]); } };
   const [t, setT] = useState(''), [m, setM] = useState('');
-  const copy = async () => { if (!t.trim()) { setM('Escribe una respuesta primero.'); return; } try { await navigator.clipboard.writeText(t); setM('Copiada.'); } catch (e) { setM('No se pudo copiar; selecciónala manualmente.'); } };
+  const copy = async () => { if (!t.trim()) { setM('Escribe una respuesta primero.'); return; } setM(await copyText(t) ? 'Copiada.' : 'No se pudo copiar; selecciónala manualmente.'); };
   return <div className="card pink"><label htmlFor="exit"><h3>Pregunta de salida</h3></label><p className="small mt">¿Qué intervención aplicarías mañana en tu lugar de trabajo?</p>
     <textarea id="exit" value={t} onChange={e => setT(e.target.value)} placeholder="Escribe tu respuesta en una o dos frases" /><div className="row mt"><button onClick={copy}>Copiar respuesta</button><span className="small" aria-live="polite">{m}</span></div>
     {session && <div className="mt"><button className="dark" onClick={load}>Ver respuestas enviadas desde los celulares</button>
@@ -627,7 +637,7 @@ function Evaluacion() {
   const [show, setShow] = useState(false);
   const [msg, setMsg] = useState('');
   const text = () => 'Prueba corta · Intervenciones en Desarrollo Organizacional\nNombre: ____________________\n\n' + C.finalTest.map((t, i) => `${i + 1}. ${t.q}` + (t.t === 'mc' ? '\n' + t.o.map((o, j) => `   ${LET[j]}) ${o}`).join('\n') : '\n   ______________________________________\n   ______________________________________')).join('\n\n');
-  const copy = async () => { try { await navigator.clipboard.writeText(text()); setMsg('Prueba copiada: pégala en un documento para imprimir.'); } catch (e) { setMsg('No se pudo copiar.'); } };
+  const copy = async () => { setMsg(await copyText(text()) ? 'Prueba copiada: pégala en un documento para imprimir.' : 'No se pudo copiar.'); };
   return <section className="band mod tint" id="eval"><div className="wrap">
     <div className="modHead"><div><p className="modNum">Evaluación de los aprendizajes</p><h2>Cómo se evalúa el curso</h2></div></div>
     <p className="lead">Distribución oficial del programa TEC-RH-06.</p>

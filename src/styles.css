@@ -323,7 +323,9 @@ button.mini{min-height:38px;min-width:44px;padding:2px 10px;border-width:1px}
 .form{display:grid;gap:12px}
 .form label{font-weight:600;font-size:15px;display:grid;gap:6px}
 .form input,.form select{width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);min-height:44px}
-.plan{background:var(--ink);color:var(--bg);border-radius:20px;padding:24px;position:sticky;top:90px}
+.plan{background:var(--ink);color:var(--bg);border-radius:20px;padding:24px}
+.planCol{position:sticky;top:90px;align-self:start}
+@media (max-width:820px){.planCol{position:static}}
 .planK{font-size:14px;color:var(--yel);font-weight:600}
 .plan dl{margin:0}.plan dt{font-size:13px;font-weight:600;color:var(--yel);margin-top:12px}
 .plan dd{margin:2px 0 0;font-size:17px}
