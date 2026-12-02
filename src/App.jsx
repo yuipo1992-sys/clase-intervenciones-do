@@ -5,6 +5,7 @@ import { motion, AnimatePresence, LayoutGroup, Reorder, MotionConfig, animate, u
 import confetti from 'canvas-confetti';
 import * as D from './data.js';
 import * as C from './course.js';
+import portada from './portada.jpg';
 import { Unit1, Unit2, Unit3, Unit4, Unit5, Unit6, Unit7, Unit8, WeekMap, Grading, DiagRubric, Biblio } from './units.jsx';
 
 const LET = ['A', 'B', 'C', 'D'];
@@ -671,23 +672,16 @@ function App() {
     addXp: n => setTeamsS(ts => { const nt = ts.map((t, k) => k === active ? { ...t, pts: t.pts + n } : t); store.set('do-teams', nt); return nt; }),
     finish: m => setDone(d => d[m] ? d : { ...d, [m]: 1 }) }), [done, teams, active, teacher, session]);
   return <MotionConfig reducedMotion="user"><Ctx.Provider value={ctx}>
-    <header className="cover" id="inicio">
-      <div className="shapes" aria-hidden="true">
-        <motion.span className="sh sh1" animate={{ y: [0, -18, 0], rotate: [0, 8, 0] }} transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }} />
-        <motion.span className="sh sh2" animate={{ y: [0, 14, 0] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }} />
-        <motion.span className="sh sh3" animate={{ rotate: [0, 360] }} transition={{ duration: 40, repeat: Infinity, ease: 'linear' }} />
-        <motion.span className="sh sh4" animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }} />
-      </div>
-      <div className="wrap coverIn">
-        <motion.p className="coverK" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .1 }}>Clase de Desarrollo Organizacional · ULICORI</motion.p>
-        <h1 className="coverT" aria-label="Intervenciones en Desarrollo Organizacional">{words.map((w, i) => <motion.span key={i} className="w" initial={{ y: 60, opacity: 0, rotate: 5 }} animate={{ y: 0, opacity: 1, rotate: 0 }} transition={{ delay: .2 + i * .1, type: 'spring', stiffness: 180, damping: 15 }}>{w}</motion.span>)}</h1>
-        <motion.p className="coverSub" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .8 }}>Curso TEC-RH-06 · 4 semanas · 8 unidades. Fundamentos, cultura y clima, diagnóstico, intervenciones, comunicación, conflictos, planes de mejora y el rol del técnico de RR. HH.</motion.p>
-        <motion.div className="coverMeta" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }}>
+    <header className="coverImg" id="inicio">
+      <h1 className="srOnly">Intervenciones en Desarrollo Organizacional</h1>
+      <motion.img src={portada} className="coverPic" width="1672" height="941" alt="Portada del curso: Intervenciones en Desarrollo Organizacional. Clase de Desarrollo Organizacional, ULICORI. Curso TEC-RH-06, 4 semanas, 8 unidades: fundamentos, cultura y clima, diagnóstico, intervenciones, comunicación, conflictos y planes de mejora." initial={{ opacity: 0, scale: 1.02 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .8, ease: 'easeOut' }} />
+      <div className="wrap coverBar">
+        <motion.div className="coverMeta" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .5 }}>
           <div><span>Profesor</span><b>Bryan Gómez Mosquera</b></div>
           <div><span>Universidad</span><b>Universidad Libre de Costa Rica</b></div>
           <div><span>Modalidad</span><b>Virtual · teórico-práctico</b></div>
         </motion.div>
-        <div className="coverBtns"><motion.a href="#ruta" className="coverBtn" initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.2, type: 'spring' }} whileHover={{ scale: 1.05 }} whileTap={{ scale: .96 }}>Comenzar el curso <motion.span animate={{ y: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.4 }}>↓</motion.span></motion.a><motion.button className="coverFs" onClick={ctx.askFull} initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.3, type: 'spring' }} whileHover={{ scale: 1.05 }} whileTap={{ scale: .96 }}><span className="fsIco" aria-hidden="true" />Pantalla completa</motion.button></div>
+        <div className="coverBtns"><motion.a href="#ruta" className="coverBtn" initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: .7, type: 'spring' }} whileHover={{ scale: 1.05 }} whileTap={{ scale: .96 }}>Comenzar el curso <motion.span animate={{ y: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.4 }}>↓</motion.span></motion.a><motion.button className="coverFs" onClick={ctx.askFull} initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: .8, type: 'spring' }} whileHover={{ scale: 1.05 }} whileTap={{ scale: .96 }}><span className="fsIco" aria-hidden="true" />Pantalla completa</motion.button></div>
       </div>
     </header>
     <TopBar />

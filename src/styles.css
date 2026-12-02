@@ -567,3 +567,12 @@ button.del{min-width:40px;min-height:36px;padding:2px 8px;border-width:1px;borde
 @media(max-width:900px){.tools{overflow-x:auto;scrollbar-width:none}.tools .xp{flex:none!important}}
 @media(max-width:600px){.fsTxt{display:none}.fsBtn .fsIco{margin-right:0}.fsBtn{padding:4px 10px}}
 @media(max-width:600px){.dCenter{display:none}}
+
+/* portada con imagen */
+.coverImg{background:linear-gradient(90deg,#081631 0%,#0d1638 50%,#0f183f 100%);color:#f9fafb;padding:0 0 clamp(24px,4vw,44px)}
+.coverPic{display:block;width:auto;max-width:100%;max-height:calc(100svh - 205px);height:auto;margin:0 auto;aspect-ratio:1672/941}
+.coverBar{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center;justify-content:center;text-align:left;padding-inline:max(5vw,16px);margin-top:clamp(16px,2.5vw,28px)}
+.coverBar .coverMeta{margin-top:0;padding-top:0;border-top:0}
+.coverBar .coverBtns{margin-top:0}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:600px){.coverBar .coverMeta{gap:10px 20px}.coverBar .coverMeta b{font-size:16px}.coverBtns{width:100%}.coverBtns>*{flex:1 1 100%;justify-content:center}}
