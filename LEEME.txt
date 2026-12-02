@@ -5,8 +5,8 @@ rúbricas (proyecto 35 %, simulación 25 %), participación y evaluación final.
 
 CÓMO USARLA
 - Abre con doble clic el archivo "Intervenciones-DO-clase.html".
-- Funciona sin instalar nada: las 8 unidades, juegos, actividades, marcador por
-  equipos, tarjeta A/B/C/D, modo docente, rúbricas y evaluación final.
+- Funciona sin instalar nada: las 8 unidades, juegos, actividades, tarjeta A/B/C/D,
+  modo docente, rúbricas y evaluación final.
 - Botón "Pantalla completa" (o tecla F) para proyectar.
 
 OPCIONAL · Ejecutarla con Node.js

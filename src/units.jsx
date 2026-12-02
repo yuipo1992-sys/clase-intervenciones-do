@@ -469,15 +469,17 @@ function IndCalc() {
       <p className="small">Números iniciales de ejemplo.</p></div></div>;
 }
 function Presentations() {
-  const { teams } = useGame();
-  const [ord, setOrd] = useState(() => teams.map(t => t.name)); const [cur, setCur] = useState(0); const [t, setT] = useState(300); const [run, setRun] = useState(false);
+  const [names, setNames] = useState('Equipo 1, Equipo 2, Equipo 3, Equipo 4');
+  const list = names.split(',').map(s => s.trim()).filter(Boolean);
+  const [ord, setOrd] = useState(list); const [cur, setCur] = useState(0); const [t, setT] = useState(300); const [run, setRun] = useState(false);
   useEffect(() => { if (!run) return; const x = setInterval(() => setT(v => { if (v <= 1) { setRun(false); return 0; } return v - 1; }), 1000); return () => clearInterval(x); }, [run]);
   return <div className="grid2">
-    <div><button className="dark" onClick={() => { setOrd(shuffle(teams.map(t => t.name))); setCur(0); setT(300); setRun(false); party(50); }}>Sortear el orden de presentación</button>
-      <ol className="pres mt">{ord.map((n, i) => <motion.li key={n} layout className={i === cur ? 'on' : i < cur ? 'done' : ''} onClick={() => { setCur(i); setT(300); setRun(false); }}>{n}</motion.li>)}</ol></div>
-    <div className="card pink"><p className="kicker" style={{ color: 'inherit' }}>Presenta: {ord[cur]}</p><p className="clock" style={{ fontSize: 64 }}>{Math.floor(t / 60)}:{String(t % 60).padStart(2, '0')}</p>
+    <div><label className="form"><span style={{ fontWeight: 600 }}>Equipos que presentan (separados por comas)</span><input id="pres-n" value={names} onChange={e => { setNames(e.target.value); const l = e.target.value.split(',').map(s => s.trim()).filter(Boolean); setOrd(l); setCur(0); }} /></label>
+      <button className="dark mt" onClick={() => { setOrd(shuffle(list)); setCur(0); setT(300); setRun(false); party(50); }}>Sortear el orden de presentación</button>
+      <ol className="pres mt">{ord.map((n, i) => <motion.li key={n + i} layout className={i === cur ? 'on' : i < cur ? 'done' : ''} onClick={() => { setCur(i); setT(300); setRun(false); }}>{n}</motion.li>)}</ol></div>
+    <div className="card pink"><p className="kicker" style={{ color: 'inherit' }}>Presenta: {ord[cur] || '—'}</p><p className="clock" style={{ fontSize: 64 }}>{Math.floor(t / 60)}:{String(t % 60).padStart(2, '0')}</p>
       <div className="row"><button onClick={() => setRun(!run)}>{run ? 'Pausar' : 'Iniciar'}</button><button onClick={() => { if (cur < ord.length - 1) { setCur(cur + 1); setT(300); setRun(false); } }}>Siguiente equipo</button><button onClick={() => { setT(300); setRun(false); }}>Reiniciar</button></div>
-      <p className="small mt">5 minutos por equipo. Los equipos salen del marcador.</p></div>
+      <p className="small mt">5 minutos por equipo.</p></div>
   </div>;
 }
 export function Unit7() {

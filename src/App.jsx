@@ -219,12 +219,12 @@ function TopBar() {
   const { askFull } = useGame(); const isFull = useFull();
   return <div className="top"><div className="in">
     <div className="tools">
-      <motion.a href="#marcador" key={t.pts + '-' + active} className="xp" initial={{ scale: 1.25 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 12 }} title="Equipo que juega ahora">★ {t.name}: {t.pts}</motion.a>
+
       <button className="tb" onClick={openCard}>Tarjeta</button>
       <button className={'tb' + (teacher ? ' on' : '')} onClick={() => setTeacher(!teacher)} aria-pressed={teacher}>{teacher ? 'Docente ✓' : 'Docente'}</button>
       <button className={'tb fsBtn' + (isFull ? ' on' : '')} onClick={askFull} aria-pressed={isFull} title="Pantalla completa (tecla F)"><span className="fsIco" aria-hidden="true" /><span className="fsTxt">{isFull ? 'Salir' : 'Pantalla completa'}</span></button>
     </div>
-    <nav className="scroll" aria-label="Módulos"><a href="#marcador">Marcador</a><a href="#ruta">Ruta</a>{C.units.map((m, i) => <a key={m[0]} href={'#' + m[0]}>{i + 1}. {m[1].replace('¿Qué es el desarrollo organizacional?', 'Fundamentos del DO')}</a>)}<a href="#reto">Reto final</a><a href="#eval">Evaluación</a><a href="#fuentes">Fuentes</a></nav>
+    <nav className="scroll" aria-label="Módulos"><a href="#ruta">Ruta</a>{C.units.map((m, i) => <a key={m[0]} href={'#' + m[0]}>{i + 1}. {m[1].replace('¿Qué es el desarrollo organizacional?', 'Fundamentos del DO')}</a>)}<a href="#reto">Reto final</a><a href="#eval">Evaluación</a><a href="#fuentes">Fuentes</a></nav>
   </div></div>;
 }
 
@@ -472,7 +472,7 @@ function Familias() {
         <p className="small mt">Otro detalle del libro: Guízar ubica «sistemas abiertos y cultura corporativa» (cap. 14) dentro de la sección de recursos humanos, aunque otros autores la tratan como estratégica.</p></div>
     </div>
     <div className="block"><StepH n={4}>Mira cómo se razona: un ejemplo resuelto</StepH><Worked /></div>
-    <div className="block"><StepH n={5}>Practica</StepH><p className="small">Primero diagnostica síntomas; después clasifica intervenciones. Cada juego suma puntos al grupo.</p></div>
+    <div className="block"><StepH n={5}>Practica</StepH><p className="small">Primero diagnostica síntomas; después clasifica intervenciones.</p></div>
   </div>;
 }
 
@@ -691,11 +691,10 @@ function App() {
       </div>
     </header>
     <TopBar />
-    <Scoreboard />
     <main>
       <section className="band" id="ruta"><div className="wrap">
         <h2>Ruta del curso</h2>
-        <p className="lead">Cuatro semanas, dos unidades por semana. Cada unidad tiene tres momentos: <b>Aprendo</b> (la teoría), <b>Veo</b> (un ejemplo real) y <b>Practico</b> (juegos y actividades que suman puntos). Las unidades se marcan con ✓ al completar sus juegos.</p>
+        <p className="lead">Cuatro semanas, dos unidades por semana. Cada unidad tiene tres momentos: <b>Aprendo</b> (la teoría), <b>Veo</b> (un ejemplo real) y <b>Practico</b> (juegos y actividades). Las unidades se marcan con ✓ al completar sus juegos.</p>
         <WeekMap />
         <div className="grid3 mt2">{['Comprender los fundamentos y objetivos del desarrollo organizacional y su aplicación práctica.', 'Identificar herramientas de diagnóstico organizacional y estrategias de intervención.', 'Diseñar propuestas simples de mejora del clima, la comunicación y el trabajo en equipo.'].map((t, i) => <div key={i} className="card"><span className="tag">Objetivo específico {i + 1}</span><p>{t}</p></div>)}</div>
         <div className="card bookCard mt2"><p className="kicker">Objetivo general del curso</p><p className="def" style={{ fontSize: 'clamp(19px,2vw,24px)' }}>Aplicar intervenciones básicas en el desarrollo organizacional para fomentar mejoras en la cultura, el clima laboral y la efectividad de los equipos dentro de las organizaciones.</p></div>
