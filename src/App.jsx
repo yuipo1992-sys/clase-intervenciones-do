@@ -683,7 +683,8 @@ function CoverStage() {
   const [tip, setTip] = useState(null);
   const move = e => { if (reduce) return; const r = e.currentTarget.getBoundingClientRect(); mx.set((e.clientX - r.left) / r.width - .5); my.set((e.clientY - r.top) / r.height - .5); };
   const leave = () => { mx.set(0); my.set(0); setTip(null); };
-  const go = u => { const el = document.getElementById(u); if (el) el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); };
+  const { goTo } = useGame();
+  const go = u => goTo(u);
   return <div className="stageWrap" onPointerMove={move} onPointerLeave={leave}>
     <motion.div className="stage" style={{ rotateX: rx, rotateY: ry }} initial={{ opacity: 0, scale: .96, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: .9, ease: 'easeOut' }}>
       <motion.img src={portada} className="coverPic" width="1672" height="941" draggable="false" alt="Portada del curso: Intervenciones en Desarrollo Organizacional. Clase de Desarrollo Organizacional, ULICORI. Curso TEC-RH-06, 4 semanas, 8 unidades: fundamentos, cultura y clima, diagnóstico, intervenciones, comunicación, conflictos y planes de mejora." animate={reduce ? {} : { scale: [1, 1.025, 1] }} transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }} />
@@ -699,6 +700,60 @@ function CoverStage() {
   </div>;
 }
 
+/* ---------- modo celular ---------- */
+const MQ = '(max-width: 760px)';
+function useMobile() {
+  const [m, setM] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(MQ).matches);
+  useEffect(() => { const q = matchMedia(MQ); const f = () => setM(q.matches); f(); q.addEventListener ? q.addEventListener('change', f) : q.addListener(f); return () => { q.removeEventListener ? q.removeEventListener('change', f) : q.removeListener(f); }; }, []);
+  return m;
+}
+const navItems = [['ruta', 'Ruta del curso', '◎'], ...C.units.map((u, i) => [u[0], u[1], String(i + 1)]), ['reto', 'Reto final', '★'], ['eval', 'Evaluación', '%'], ['fuentes', 'Fuentes', '§']];
+function useCurrent() {
+  const [cur, setCur] = useState('inicio');
+  useEffect(() => {
+    let raf = 0;
+    const f = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      let c = 'inicio';
+      for (const [id] of navItems) { const e = document.getElementById(id); if (e && e.getBoundingClientRect().top < innerHeight * .4) c = id; }
+      setCur(c);
+    }); };
+    f(); addEventListener('scroll', f, { passive: true }); return () => { removeEventListener('scroll', f); cancelAnimationFrame(raf); };
+  }, []);
+  return cur;
+}
+function MobileBar() {
+  const { done, goTo, teacher, setTeacher, openCard } = useGame();
+  const [menu, setMenu] = useState(false);
+  const cur = useCurrent();
+  const item = navItems.find(n => n[0] === cur);
+  const label = !item ? 'Inicio' : /^u\d/.test(cur) ? 'Unidad ' + item[2] + ' · ' + item[1] : item[1];
+  const pick = id => { setMenu(false); setTimeout(() => goTo(id), 60); };
+  useEffect(() => { document.body.style.overflow = menu ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [menu]);
+  const nDone = C.units.filter(u => done[u[0]]).length;
+  return <>
+    <nav className="mBar" aria-label="Navegación del curso">
+      <button className="mMenu" onClick={() => setMenu(true)} aria-expanded={menu}><span className="burger" aria-hidden="true"><i /><i /><i /></span>Unidades</button>
+      <span className="mCur">{label}</span>
+      <button className="mUp" onClick={() => scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Volver arriba">↑</button>
+    </nav>
+    <AnimatePresence>{menu && <>
+      <motion.div className="mShade" onClick={() => setMenu(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
+      <motion.div className="mSheet" role="dialog" aria-label="Unidades del curso" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', stiffness: 380, damping: 36 }}
+        drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: .6 }} onDragEnd={(e, i) => { if (i.offset.y > 90 || i.velocity.y > 500) setMenu(false); }}>
+        <span className="mGrip" aria-hidden="true" />
+        <div className="mHead"><b>Contenido del curso</b><span className="small">{nDone} de 8 unidades completadas</span></div>
+        <div className="mProg"><i style={{ width: (nDone / 8 * 100) + '%' }} /></div>
+        <ul className="mList">{navItems.map(([id, t, ic]) => <li key={id}><button className={(cur === id ? 'on ' : '') + (done[id] ? 'ok' : '')} onClick={() => pick(id)}>
+          <span className="mIc">{done[id] ? '✓' : ic}</span><span>{/^u\d/.test(id) && <small>Unidad {ic}</small>}{t}</span></button></li>)}</ul>
+        <div className="mTools">
+          <button onClick={() => { setMenu(false); openCard(); }}>Tarjeta A/B/C/D</button>
+          <button className={teacher ? 'on' : ''} onClick={() => setTeacher(!teacher)} aria-pressed={teacher}>{teacher ? 'Modo docente ✓' : 'Modo docente'}</button>
+        </div>
+        <button className="mX" onClick={() => setMenu(false)}>Cerrar</button>
+      </motion.div></>}</AnimatePresence>
+  </>;
+}
+
 /* ---------- app ---------- */
 const words = 'Intervenciones en Desarrollo Organizacional'.split(' ');
 function App() {
@@ -711,11 +766,25 @@ function App() {
   const askFull = () => toggleFull(() => setFsFail(true));
   useEffect(() => { const k = e => { if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName)) askFull(); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, []);
   const [session, setSessionS] = useState(null);
+  const mobile = useMobile();
+  const [openU, setOpenU] = useState(null);
+  const jump = (id, smooth = true) => {
+    const go = beh => { const el = document.getElementById(id); if (!el) return; const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0; window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - pad, behavior: beh }); };
+    requestAnimationFrame(() => requestAnimationFrame(() => { go(smooth ? 'smooth' : 'instant'); if (!smooth) { setTimeout(() => go('instant'), 250); } }));
+  };
+  const openUnit = id => { setOpenU(id); jump(id, false); };
+  const closeUnit = (id, scroll = true) => { setOpenU(null); if (scroll) jump(id, false); };
+  const goTo = id => { if (mobile && /^u\d$/.test(id)) openUnit(id); else jump(id); };
+  useEffect(() => {
+    if (!mobile) return;
+    const h = e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return; const id = a.getAttribute('href').slice(1); if (/^u\d$/.test(id)) { e.preventDefault(); openUnit(id); } };
+    document.addEventListener('click', h); return () => document.removeEventListener('click', h);
+  }, [mobile]);
   const setSession = s => { setSessionS(s); store.set('do-session', s); };
   const setTeams = t => { setTeamsS(t); store.set('do-teams', t); };
-  const ctx = useMemo(() => ({ done, teams, setTeams, active, setActive, teacher, setTeacher, session, setSession, askFull, openCard: () => setCard(true),
+  const ctx = useMemo(() => ({ done, teams, setTeams, active, setActive, teacher, setTeacher, session, setSession, askFull, openCard: () => setCard(true), mobile, openU, openUnit, closeUnit, goTo,
     addXp: n => setTeamsS(ts => { const nt = ts.map((t, k) => k === active ? { ...t, pts: t.pts + n } : t); store.set('do-teams', nt); return nt; }),
-    finish: m => setDone(d => d[m] ? d : { ...d, [m]: 1 }) }), [done, teams, active, teacher, session]);
+    finish: m => setDone(d => d[m] ? d : { ...d, [m]: 1 }) }), [done, teams, active, teacher, session, mobile, openU]);
   return <MotionConfig reducedMotion="user"><Ctx.Provider value={ctx}>
     <header className="coverImg" id="inicio">
       <h1 className="srOnly">Intervenciones en Desarrollo Organizacional</h1>
@@ -726,10 +795,10 @@ function App() {
           <div><span>Universidad</span><b>Universidad Libre de Costa Rica</b></div>
           <div><span>Modalidad</span><b>Virtual · teórico-práctico</b></div>
         </motion.div>
-        <div className="coverBtns"><motion.a href="#ruta" className="coverBtn" initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: .7, type: 'spring' }} whileHover={{ scale: 1.05 }} whileTap={{ scale: .96 }}>Comenzar el curso <motion.span animate={{ y: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.4 }}>↓</motion.span></motion.a><motion.button className="coverFs" onClick={ctx.askFull} initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: .8, type: 'spring' }} whileHover={{ scale: 1.05 }} whileTap={{ scale: .96 }}><span className="fsIco" aria-hidden="true" />Pantalla completa</motion.button></div>
+        <div className="coverBtns"><motion.a href="#ruta" className="coverBtn" initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: .7, type: 'spring' }} whileHover={{ scale: 1.05 }} whileTap={{ scale: .96 }}>Comenzar el curso <motion.span animate={{ y: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.4 }}>↓</motion.span></motion.a>{!mobile && <motion.button className="coverFs" onClick={ctx.askFull} initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: .8, type: 'spring' }} whileHover={{ scale: 1.05 }} whileTap={{ scale: .96 }}><span className="fsIco" aria-hidden="true" />Pantalla completa</motion.button>}</div>
       </div>
     </header>
-    <TopBar />
+    {mobile ? <MobileBar /> : <TopBar />}
     <main>
       <section className="band" id="ruta"><div className="wrap">
         <h2>Ruta del curso</h2>

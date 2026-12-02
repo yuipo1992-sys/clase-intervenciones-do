@@ -594,3 +594,46 @@ button.del{min-width:40px;min-height:36px;padding:2px 8px;border-width:1px;borde
 .hotTip.below{bottom:auto;top:calc(100% + 8px)}
 .hotTip.left{left:auto;right:0;transform:none}
 @media(prefers-reduced-motion:reduce){.stShine,.sparks{display:none}}
+
+/* ---------- modo celular ---------- */
+.mBar,.mSheet,.mShade{display:none}
+@media (max-width:760px){
+  html{scroll-padding-top:12px;scroll-padding-bottom:100px}
+  body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+  .mBar{display:flex;align-items:center;gap:8px;position:fixed;z-index:40;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));background:#111827;color:#fff;border-radius:18px;padding:6px;box-shadow:0 10px 30px rgba(17,24,39,.35);border:1px solid rgba(255,255,255,.08)}
+  .mBar button{border:0;min-height:48px;border-radius:13px}
+  .mMenu{display:flex;align-items:center;gap:9px;background:#C4F82A;color:#111827;padding:0 14px;font-size:15px;flex:none}
+  .burger{display:grid;gap:3px}.burger i{display:block;width:16px;height:2px;background:currentColor;border-radius:2px}
+  .mCur{flex:1;font-size:14px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;color:#e5e7eb}
+  .mUp{background:#7C3AED;color:#fff;width:48px;padding:0;font-size:20px;flex:none}
+  .mShade{display:block;position:fixed;inset:0;z-index:50;background:rgba(17,24,39,.55)}
+  .mSheet{display:flex;flex-direction:column;position:fixed;z-index:51;left:0;right:0;bottom:0;max-height:88svh;background:var(--bg);color:var(--ink);border-radius:24px 24px 0 0;padding:8px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.3);touch-action:none}
+  .mGrip{width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px;flex:none}
+  .mHead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.mHead b{font-size:19px}
+  .mProg{height:8px;background:var(--panel);border-radius:5px;margin:10px 0 8px;overflow:hidden;flex:none}.mProg i{display:block;height:100%;background:#7C3AED;border-radius:5px;transition:width .4s}
+  .mList{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;touch-action:pan-y;overscroll-behavior:contain}
+  .mList button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:10px 4px;min-height:54px;font-weight:600;font-size:16px;line-height:1.25}
+  .mList small{display:block;font-size:12px;font-weight:600;color:var(--emk);letter-spacing:.02em}
+  .mIc{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--panel);font-size:15px}
+  .mList button.on{color:var(--emk)}.mList button.on .mIc{background:#7C3AED;color:#fff}
+  .mList button.ok .mIc{background:#C4F82A;color:#111827}
+  .mTools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;flex:none}
+  .mTools button{font-size:14px;padding:6px 8px}.mTools button.on{background:var(--em);color:#fff;border-color:var(--em)}
+  .mX{margin-top:8px;flex:none;background:var(--ink);color:var(--bg)}
+  .unit.uClosed{padding-block:10px}
+  .unit.uClosed:first-of-type{padding-top:24px}
+  .uCard{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%;text-align:left;border:2px solid var(--line);border-radius:22px;padding:16px;background:var(--bg);color:var(--ink);font-weight:400;box-shadow:0 4px 14px rgba(17,24,39,.06)}
+  .tint .uCard{background:var(--bg)}
+  .uTop{display:flex;align-items:center;gap:10px}.uTop .modNum{margin:0}
+  .uNum{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#7C3AED;color:#fff;font-weight:800;flex:none}
+  .uTitle{font-size:22px;font-weight:800;line-height:1.15}
+  .uTopics{display:grid;gap:4px;font-size:14.5px;color:var(--soft);line-height:1.35}.uTopics b{color:var(--emk);font-weight:600}
+  .uGo{align-self:flex-start;margin-top:4px;background:#C4F82A;color:#111827;font-weight:700;border-radius:12px;padding:10px 16px}
+  .uClose{width:100%;margin:6px 0 14px;border-style:dashed;font-size:15px}
+  .uEnd{display:grid;gap:8px;margin-top:24px}
+  .uEnd .uClose{margin:0}
+  .uNext{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#7C3AED;color:#fff;border-color:#7C3AED;padding:14px 16px;border-radius:16px}
+  .uNext .small{color:#e9ddff}.uNext b{font-size:17px;line-height:1.25}
+  .modHead .steps{display:none}
+  .fsHint{bottom:calc(90px + env(safe-area-inset-bottom))}
+}

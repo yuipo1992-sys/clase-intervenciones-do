@@ -6,18 +6,37 @@ import { useGame, Game, Flip, Tabs, MCQ, SortGame, Recap, Src, LET, spring, part
 
 /* ---------- piezas ---------- */
 export function Unit({ id, n, week, title, children, tone }) {
-  const { teacher } = useGame();
+  const { teacher, mobile, openU, openUnit, closeUnit, done } = useGame();
   const G = guides[id];
-  return <section id={id} className={'band mod unit ' + (tone || '')}><div className="wrap">
-    <div className="modHead"><div><p className="modNum">Semana {week} · Unidad {n}</p><h2>{title}</h2></div><div className="steps"><span>Aprendo</span><span>Veo</span><span>Practico</span></div></div>
-    {teacher && G && <motion.details className="guideBox" open initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
-      <summary><span className="gLock" aria-hidden="true">●</span> Guía docente · Unidad {n}</summary>
-      <p><b>Objetivo:</b> {G.obj}</p>
-      <p className="gk">Secuencia sugerida</p><ol>{G.seq.map((s, i) => <li key={i}>{s}</li>)}</ol>
-      {G.q.map((q, i) => <div key={i} className="gq"><p><b>Pregunta para discusión:</b> {q[0]}</p><p><b>Respuesta esperada:</b> {q[1]}</p></div>)}
-      <p className="small mt">Ajusta los tiempos a la duración real de tu sesión.</p>
-    </motion.details>}
-    {children}
+  const [seen, setSeen] = useState(false);
+  const isOpen = !mobile || openU === id;
+  useEffect(() => { if (isOpen) setSeen(true); }, [isOpen]);
+  const topics = React.Children.toArray(children).filter(c => c.props && c.props.title && c.props.code).map(c => [c.props.code, c.props.title]);
+  const next = C.units[n];
+  return <section id={id} className={'band mod unit ' + (tone || '') + (mobile && !isOpen ? ' uClosed' : '')}><div className="wrap">
+    {mobile && !isOpen && <motion.button className="uCard" onClick={() => openUnit(id)} whileTap={{ scale: .98 }} aria-expanded="false">
+      <span className="uTop"><span className="uNum">{done[id] ? '✓' : n}</span><span className="modNum">Semana {week} · Unidad {n}</span></span>
+      <span className="uTitle">{title}</span>
+      <span className="uTopics">{topics.slice(0, 4).map(t => <span key={t[0]}><b>{t[0]}</b> {t[1]}</span>)}{topics.length > 4 && <span className="small">y {topics.length - 4} tema{topics.length - 4 > 1 ? 's' : ''} más</span>}</span>
+      <span className="uGo">Abrir unidad →</span>
+    </motion.button>}
+    {seen && <div hidden={!isOpen}>
+      <div className="modHead"><div><p className="modNum">Semana {week} · Unidad {n}</p><h2>{title}</h2></div><div className="steps"><span>Aprendo</span><span>Veo</span><span>Practico</span></div></div>
+      {mobile && <button className="uClose" onClick={() => closeUnit(id)}>✕ Cerrar unidad</button>}
+      {teacher && G && <motion.details className="guideBox" open initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
+        <summary><span className="gLock" aria-hidden="true">●</span> Guía docente · Unidad {n}</summary>
+        <p><b>Objetivo:</b> {G.obj}</p>
+        <p className="gk">Secuencia sugerida</p><ol>{G.seq.map((s, i) => <li key={i}>{s}</li>)}</ol>
+        {G.q.map((q, i) => <div key={i} className="gq"><p><b>Pregunta para discusión:</b> {q[0]}</p><p><b>Respuesta esperada:</b> {q[1]}</p></div>)}
+        <p className="small mt">Ajusta los tiempos a la duración real de tu sesión.</p>
+      </motion.details>}
+      {children}
+      {mobile && <div className="uEnd">
+        {next ? <button className="uNext" onClick={() => openUnit(next[0])}><span className="small">Siguiente</span><b>Unidad {n + 1}: {next[1]} →</b></button>
+          : <button className="uNext" onClick={() => { closeUnit(id, false); setTimeout(() => document.getElementById('reto')?.scrollIntoView(), 30); }}><span className="small">Siguiente</span><b>Reto final del curso →</b></button>}
+        <button className="uClose" onClick={() => closeUnit(id)}>Cerrar unidad</button>
+      </div>}
+    </div>}
   </div></section>;
 }
 function Sub({ code, kind, title, children }) {
