@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence, Reorder } from 'framer-motion';
 import * as C from './course.js';
 import * as D from './data.js';
+import { GroupWheel, DiagSim } from './sim.jsx';
 import { useGame, Game, Flip, Tabs, MCQ, SortGame, Recap, Src, LET, spring, party, shuffle, Timer, Caso, Intel, Lienzo, Rubrica, Familias, Enfoques, Cycle } from './App.jsx';
 
 /* ---------- piezas ---------- */
@@ -275,6 +276,13 @@ function Foda() {
   </div>)}</div>
     <div className="row mt"><Copy text={() => q.map(([k, n]) => n + ':\n' + f[k].map(x => '- ' + x).join('\n')).join('\n\n')} label="Copiar FODA" /><span className="small">Los elementos iniciales son de ejemplo.</span></div></>;
 }
+function TeamsBox() {
+  const { teacher } = useGame();
+  return <div className="teamsBox">
+    <p className="kicker">Formación de equipos (grupos de 3) · Propuesta de intervención</p>
+    {teacher ? <GroupWheel /> : <p>El profesor asignará los equipos en clase con la ruleta. Cada equipo de 3 elabora una propuesta de intervención para una organización.</p>}
+  </div>;
+}
 export function Unit3() {
   return <Unit id="u3" n={3} week={2} title={C.units[2][1]}>
     <Sub code="3.1" kind="Aprendo" title="Elaboración de instrumentos: encuesta de clima"><SurveyBuilder /></Sub>
@@ -293,6 +301,7 @@ export function Unit3() {
       <p>Cada recomendación debe responder a un hallazgo concreto, ser realista y poder medirse.</p>
       <div className="recos mt">{C.recos.map((r, i) => <motion.div key={i} className="reco" initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * .1 }}><span className="rH">Hallazgo: {r[0]}</span><span className="rA" aria-hidden="true">→</span><span className="rR">{r[1]}</span></motion.div>)}</div>
       <Game title="Juego: diagnóstico bien hecho"><MCQ items={toItems(C.goodQ)} mod="u3" cols livePrefix="u3" /></Game>
+      <Game title="Simulación: diagnóstico organizacional completo" hint="Aplica todo lo de la unidad en un caso: reúne evidencia con horas limitadas, resuelve un dilema ético, encuentra las causas raíz y recomienda una intervención medible. Empresa y datos ficticios."><DiagSim /></Game>
     </Sub>
     <Recap items={['Una buena encuesta tiene preguntas claras, neutrales, por dimensión y anónimas.', 'La entrevista necesita apertura, confidencialidad, preguntas abiertas y cierre con seguimiento.', '% favorable = respuestas 4 y 5 sobre el total.', 'FODA: lo interno (F, D) y lo externo (O, A). Cada recomendación responde a un hallazgo.']} />
   </Unit>;
@@ -530,7 +539,7 @@ export function Unit7() {
       <div className="kirk">{C.kirk.map((k, i) => <motion.div key={i} className="kl" style={{ '--i': i }} initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * .1 }}><b>{k[0]}</b><span>{k[1]}</span><small>{k[2]}</small></motion.div>)}</div>
       <div className="grid3 mt2">{[['Antes', 'Línea base: clima, rotación, indicadores del proceso.'], ['Durante', 'Participación, avance del plan, pulsos cortos.'], ['Después', 'Cambio en el indicador y en las conductas; qué se mantiene.']].map((x, i) => <div key={i} className="card bgw"><span className="tag">{x[0]}</span><p>{x[1]}</p></div>)}</div>
     </Sub>
-    <Activity title="Proyecto grupal de intervención (35 %)" from="Semana 4"><p>Completen el lienzo que empezaron en la unidad 4. Usen la rúbrica para revisarlo antes de presentar.</p><Lienzo /><Rubrica data={C.rubricProject} title="Rúbrica del proyecto grupal (35 %)" /></Activity>
+    <Activity title="Proyecto grupal de intervención (35 %)" from="Semana 4"><TeamsBox /><p className="mt2">Completen el lienzo que empezaron en la unidad 4. Usen la rúbrica para revisarlo antes de presentar.</p><Lienzo /><Rubrica data={C.rubricProject} title="Rúbrica del proyecto grupal (35 %)" /></Activity>
     <Activity title="Presentación de proyectos de mejora" from="Semana 4"><Presentations /></Activity>
     <Recap items={['Una propuesta incluye diagnóstico, objetivo SMART, acciones, recursos, indicadores y seguimiento.', 'SMART: específico, medible, alcanzable, relevante y con tiempo.', 'Indicadores de clima (% favorable, rotación, ausentismo) y de desempeño (metas, tiempos).', 'Se evalúa antes, durante y después; para talleres, con los cuatro niveles de Kirkpatrick.']} />
   </Unit>;
