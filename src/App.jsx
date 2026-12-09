@@ -706,6 +706,25 @@ function CoverStage() {
   </div>;
 }
 
+/* ---------- trabajo final (botón de descarga en el inicio) ---------- */
+const DUE = new Date('2026-12-21T23:59:59-06:00');
+function FinalWork() {
+  const days = Math.ceil((DUE - Date.now()) / 864e5);
+  const when = days > 1 ? `Faltan ${days} días` : days === 1 ? 'Se entrega mañana' : days === 0 ? 'Se entrega hoy' : 'Fecha de entrega cumplida';
+  return <section className="fwBand" aria-label="Trabajo final">
+    <motion.div className="wrap fw" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .4 }}>
+      <div className="fwTxt">
+        <p className="fwK">Trabajo final de investigación · Proyecto grupal de intervención · 35 %</p>
+        <p className="fwDate">Fecha de entrega: <b>lunes 21 de diciembre</b> <span className={'fwLeft' + (days <= 3 ? ' hot' : '')}>{when}</span></p>
+        <p className="fwSub">Incluye tu grupo, tu tema, la estructura del documento y la rúbrica.</p>
+      </div>
+      <motion.a className="fwBtn" href="/Trabajo_final_TEC-RH-06.pdf" download="Trabajo_final_TEC-RH-06.pdf" whileHover={{ scale: 1.04 }} whileTap={{ scale: .96 }}>
+        <span aria-hidden="true">📄</span> Descargar trabajo final <small>PDF · 4 páginas</small>
+      </motion.a>
+    </motion.div>
+  </section>;
+}
+
 /* ---------- modo celular ---------- */
 const MQ = '(max-width: 760px)';
 function useMobile() {
@@ -841,6 +860,7 @@ function App() {
         <div className="coverBtns"><motion.a href="#ruta" className="coverBtn" initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: .7, type: 'spring' }} whileHover={{ scale: 1.05 }} whileTap={{ scale: .96 }}>Comenzar el curso <motion.span animate={{ y: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.4 }}>↓</motion.span></motion.a>{!mobile && <motion.button className="coverFs" onClick={ctx.askFull} initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: .8, type: 'spring' }} whileHover={{ scale: 1.05 }} whileTap={{ scale: .96 }}><span className="fsIco" aria-hidden="true" />Pantalla completa</motion.button>}</div>
       </div>
     </header>
+    <FinalWork />
     {mobile ? <MobileBar /> : <TopBar />}
     <main>
       <section className="band" id="ruta"><div className="wrap">
