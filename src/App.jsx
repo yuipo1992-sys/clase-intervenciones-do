@@ -707,7 +707,7 @@ function CoverStage() {
 }
 
 /* ---------- trabajo final (botón de descarga en el inicio) ---------- */
-const DUE = new Date('2026-12-21T23:59:59-06:00');
+const DUE = new Date('2026-12-16T23:59:59-06:00');
 function FinalWork() {
   const days = Math.ceil((DUE - Date.now()) / 864e5);
   const when = days > 1 ? `Faltan ${days} días` : days === 1 ? 'Se entrega mañana' : days === 0 ? 'Se entrega hoy' : 'Fecha de entrega cumplida';
@@ -715,7 +715,7 @@ function FinalWork() {
     <motion.div className="wrap fw" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .4 }}>
       <div className="fwTxt">
         <p className="fwK">Trabajo final de investigación · Proyecto grupal de intervención · 35 %</p>
-        <p className="fwDate">Fecha de entrega: <b>lunes 21 de diciembre</b> <span className={'fwLeft' + (days <= 3 ? ' hot' : '')}>{when}</span></p>
+        <p className="fwDate">Fecha de entrega: <b>miércoles 16 de diciembre</b> <span className={'fwLeft' + (days <= 3 ? ' hot' : '')}>{when}</span></p>
         <p className="fwSub">Incluye tu grupo, tu tema, la estructura del documento y la rúbrica.</p>
       </div>
       <motion.a className="fwBtn" href="/Trabajo_final_TEC-RH-06.pdf" download="Trabajo_final_TEC-RH-06.pdf" whileHover={{ scale: 1.04 }} whileTap={{ scale: .96 }}>
