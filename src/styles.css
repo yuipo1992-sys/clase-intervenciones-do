@@ -909,3 +909,52 @@ button.danger{border-color:#be123c;color:#be123c}
   .vRing svg{width:120px;height:120px}.vRingTxt{height:120px;font-size:26px}
 }
 .vCase{border-radius:16px}
+
+/* ---------- resumen ejecutivo 3 min ---------- */
+.xBar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:4px 0 12px}
+.xSeg{flex:0 1 auto}.xSeg button{flex:0 1 auto;font-size:14px;padding:8px 14px}
+.xTimer{display:flex;align-items:center;gap:10px;background:#111827;color:#fff;border-radius:16px;padding:6px 8px 6px 14px}
+.xClock{font-variant-numeric:tabular-nums;font-weight:900;font-size:22px;min-width:92px}
+.xBarT{width:120px;height:8px;border-radius:4px;background:#374151;overflow:hidden}.xBarT i{display:block;height:100%;background:#C4F82A;transition:width 1s linear}
+.xTimer button{background:#C4F82A;color:#111827;border:0;min-height:38px;font-size:14px;padding:4px 12px;font-weight:800}
+.xTimer button+button{background:#ffffff1a;color:#fff}
+.xTimer.warn .xBarT i{background:#f59e0b}.xTimer.warn .xClock{color:#fbbf24}
+.xTimer.over{background:#be123c;animation:xPulse 1s ease-in-out infinite}
+.xOver{font-size:16px;padding:0 6px}
+@keyframes xPulse{50%{transform:scale(1.04)}}
+.xPage{max-width:1180px;margin:0 auto;background:linear-gradient(160deg,#0b1430,#1b1145);color:#fff;border-radius:28px;padding:26px 28px 22px;display:grid;gap:18px;box-shadow:0 20px 50px #11182733}
+.xHead{display:flex;align-items:center;gap:18px}
+.xNum{flex:none;width:78px;height:78px;border-radius:22px;background:#C4F82A;color:#111827;font-size:46px;font-weight:900;display:grid;place-items:center}
+.xHeadT{flex:1;min-width:0}.xHeadT h2{margin:2px 0 6px;font-size:clamp(20px,2.4vw,30px);line-height:1.1}
+.xHead .vK{color:#C4F82A}
+.xCase{margin:0;color:#cbd5e1;font-weight:600}
+.xTeam{display:flex;flex:none}.xTeam .vAv{width:42px;height:42px;font-size:14px;margin-left:-8px;border:3px solid #1b1145}
+.xFlow{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.xBox{position:relative;background:#ffffff10;border:1px solid #ffffff22;border-radius:20px;padding:18px}
+.xIc{font-size:30px}
+.xT{margin:6px 0 4px;color:#C4F82A;font-weight:900;text-transform:uppercase;letter-spacing:.06em;font-size:13px}
+.xBox p:last-of-type{margin:0;font-size:clamp(15px,1.35vw,18px);line-height:1.4}
+.xArrow{position:absolute;right:-17px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:#7C3AED;display:grid;place-items:center;font-weight:900;z-index:2;font-size:14px}
+.xKpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.xKpi{background:#C4F82A;color:#111827;border-radius:20px;padding:16px 18px;display:grid;gap:2px}
+.xKpi b{font-size:clamp(32px,4vw,50px);line-height:1;font-weight:900;letter-spacing:-.02em}
+.xKpi span{font-size:14.5px;font-weight:700;line-height:1.3}
+.xRoute{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;position:relative}
+.xPhase{display:flex;gap:10px;align-items:center;background:#ffffff0d;border-radius:16px;padding:10px 12px}
+.xPhase span{flex:none;width:34px;height:34px;border-radius:50%;background:#7C3AED;display:grid;place-items:center;font-weight:900}
+.xPhase b{display:block;font-size:14px;color:#C4F82A}.xPhase small{font-size:14px;color:#e5e7eb;line-height:1.3}
+.xMsg{margin:0;text-align:center;font-size:clamp(18px,2vw,24px);font-weight:800;line-height:1.3}
+.xNames{margin:0;text-align:center;font-size:13px;color:#94a3b8}
+.works:fullscreen .xPage{max-width:1400px}
+@media (max-width:760px){
+  .xPage{padding:20px 16px;border-radius:20px}
+  .xHead{flex-wrap:wrap}.xNum{width:58px;height:58px;font-size:32px;border-radius:16px}
+  .xFlow,.xKpis,.xRoute{grid-template-columns:1fr}
+  .xArrow{right:50%;top:auto;bottom:-17px;transform:translateX(50%) rotate(90deg)}
+  .xTimer{width:100%;justify-content:space-between}.xBarT{flex:1;width:auto}
+}
+.works:fullscreen .wkTop,.works:fullscreen .wkTabs,.works:fullscreen .wkNotes{display:none}
+.works:fullscreen{padding:14px 2vw 14px;display:flex;flex-direction:column;justify-content:center}
+.works:fullscreen .xBar{margin:0 auto 10px;width:100%;max-width:1400px}
+.xPage{gap:15px;padding:22px 26px 18px}
+.xFsHint{display:none;font-size:13px;color:var(--soft)}.works:fullscreen .xFsHint{display:inline}

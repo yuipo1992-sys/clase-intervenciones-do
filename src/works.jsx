@@ -107,6 +107,40 @@ function Ficha({ w }) {
   </div>;
 }
 
+
+/* ---------- resumen ejecutivo de 3 minutos ---------- */
+function Timer() {
+  const [left, setLeft] = useState(180);
+  const [run, setRun] = useState(false);
+  useEffect(() => { if (!run) return; const t = setInterval(() => setLeft(l => { if (l <= 1) { setRun(false); return 0; } return l - 1; }), 1000); return () => clearInterval(t); }, [run]);
+  const mm = Math.floor(left / 60), ss = String(left % 60).padStart(2, '0');
+  const state = left === 0 ? 'over' : left <= 30 ? 'warn' : '';
+  return <div className={'xTimer ' + state} role="timer" aria-live="polite">
+    <span className="xClock">⏱ {mm}:{ss}</span>
+    <div className="xBarT"><i style={{ width: (left / 180 * 100) + '%' }} /></div>
+    {left === 0 ? <b className="xOver">¡Tiempo!</b> : <button onClick={() => setRun(!run)}>{run ? 'Pausar' : left === 180 ? 'Iniciar 3 min' : 'Seguir'}</button>}
+    <button onClick={() => { setRun(false); setLeft(180); }} aria-label="Reiniciar cronómetro">↺</button>
+  </div>;
+}
+
+function Exec({ w }) {
+  const e = w.exec;
+  const steps = [['🔍', 'Problema', e.problema], ['🧪', 'Diagnóstico', e.diagnostico], ['🚀', 'Propuesta', e.propuesta]];
+  return <div className="xPage">
+    <motion.div className="xHead" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
+      <span className="xNum">{w.grupo}</span>
+      <div className="xHeadT"><p className="vK">Resumen ejecutivo · 3 minutos</p><h2>{w.tema}</h2><p className="xCase">🏢 {w.caso}</p></div>
+      <div className="xTeam">{w.integrantes.map((n, i) => <span key={n} className="vAv" title={n} style={{ background: AV[i % AV.length], color: i % 4 === 1 ? '#111827' : '#fff' }}>{initials(n)}</span>)}</div>
+    </motion.div>
+    <div className="xFlow">{steps.map(([ic, t, x], i) => <motion.div key={t} className="xBox" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .15 + i * .12 }}>
+      <span className="xIc">{ic}</span><p className="xT">{t}</p><p>{x}</p>{i < 2 && <span className="xArrow" aria-hidden="true">→</span>}</motion.div>)}</div>
+    <div className="xKpis">{e.kpis.map((k, i) => <motion.div key={k[1]} className="xKpi" initial={{ opacity: 0, scale: .85 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: .5 + i * .1, type: 'spring', stiffness: 180, damping: 16 }}><b>{k[0]}</b><span>{k[1]}</span></motion.div>)}</div>
+    <div className="xRoute">{e.fases.map((f, i) => { const [a, b] = f.split(' · '); return <motion.div key={f} className="xPhase" initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .8 + i * .12 }}><span>{i + 1}</span><div><b>{a}</b>{b && <small>{b}</small>}</div></motion.div>; })}</div>
+    <motion.p className="xMsg" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }}>“{e.mensaje}”</motion.p>
+    <p className="xNames">{w.integrantes.join(' · ')}</p>
+  </div>;
+}
+
 export function FinalWorks({ onClose }) {
   const [works, setWorks] = useState(null);
   const [err, setErr] = useState('');
@@ -114,6 +148,7 @@ export function FinalWorks({ onClose }) {
   const [i, setI] = useState(0);
   const [dir, setDir] = useState(1);
   const [notes, setNotes] = useState(false);
+  const [mode, setMode] = useState('exec');
   const deck = useRef(null);
   useEffect(() => { admin.works().then(w => { setWorks(w); if (w.length) setG(w[0].grp); }).catch(x => { const m = errMsg(x); setErr(m === 'NET' ? 'No hay conexión con el servidor.' : m); }); }, []);
   const w = works && g ? (works.find(x => x.grp === g) || {}).data : null;
@@ -140,7 +175,8 @@ export function FinalWorks({ onClose }) {
         Grupo {k}<small>{loaded.has(k) ? 'Listo' : 'Pendiente'}</small></button>)}</div>
       {!works.length && <p className="mt">Todavía no hay trabajos cargados.</p>}
       {w && <>
-        <div className="wkView" ref={deck}><AnimatePresence mode="wait"><motion.div key={g} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: .3 }}><Ficha w={w} /></motion.div></AnimatePresence></div>
+        <div className="xBar"><div className="seg xSeg" role="radiogroup"><button role="radio" aria-checked={mode === 'exec'} className={mode === 'exec' ? 'on' : ''} onClick={() => setMode('exec')}>Resumen de 3 min</button><button role="radio" aria-checked={mode === 'full'} className={mode === 'full' ? 'on' : ''} onClick={() => setMode('full')}>Ver detalle</button></div>{mode === 'exec' && <Timer key={g} />}<span className="xFsHint">← → cambiar de grupo · Esc salir</span></div>
+        <div className="wkView" ref={deck}><AnimatePresence mode="wait"><motion.div key={g + mode} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: .3 }}>{mode === 'exec' && w.exec ? <Exec w={w} /> : <Ficha w={w} />}</motion.div></AnimatePresence></div>
         {w.revisar && <div className="wkNotes">
           <button onClick={() => setNotes(!notes)} aria-expanded={notes}>{notes ? '▾' : '▸'} Notas para revisar (no se proyectan)</button>
           {notes && <ul>{w.revisar.map(x => <li key={x}>{x}</li>)}</ul>}
