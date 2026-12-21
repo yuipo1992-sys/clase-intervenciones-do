@@ -9,10 +9,11 @@ import portada from './portada.jpg';
 import { Ingreso, AdminLogin, AdminPanel } from './access.jsx';
 import { FinalWorks } from './works.jsx';
 import { Millon } from './millon.jsx';
+import { slug, mergeActs } from './acts.js';
 import { student, admin, emptyProgress } from './api.js';
 import { Unit1, Unit2, Unit3, Unit4, Unit5, Unit6, Unit7, Unit8, WeekMap, Grading, DiagRubric, Biblio } from './units.jsx';
 
-const mergeP = (a, b) => { a = a || {}; b = b || {}; const pts = { ...(a.pts || {}) }; Object.entries(b.pts || {}).forEach(([k, v]) => { pts[k] = Math.max(pts[k] || 0, +v || 0); }); return { visited: { ...(b.visited || {}), ...(a.visited || {}) }, done: { ...(b.done || {}), ...(a.done || {}) }, pts }; };
+const mergeP = (a, b) => { a = a || {}; b = b || {}; const pts = { ...(a.pts || {}) }; Object.entries(b.pts || {}).forEach(([k, v]) => { pts[k] = Math.max(pts[k] || 0, +v || 0); }); return { visited: { ...(b.visited || {}), ...(a.visited || {}) }, done: { ...(b.done || {}), ...(a.done || {}) }, pts, acts: mergeActs(a.acts, b.acts) }; };
 async function copyText(t) {
   try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* respaldo */ }
   try {
@@ -75,10 +76,12 @@ function Module({ id, n, title, book, tone, children }) {
     {children}
   </div></section>;
 }
+const GameTitle = createContext('');
+const useActRecord = () => { const title = useContext(GameTitle); const { recordAct } = useGame(); return (ok, total) => title && recordAct && recordAct(slug(title), ok, total); };
 function Game({ title, hint, children }) {
-  return <motion.div className="game block" whileHover={{ y: -2 }} transition={spring}>
+  return <GameTitle.Provider value={title}><motion.div className="game block" whileHover={{ y: -2 }} transition={spring}>
     <h3><span className="gIcon" aria-hidden="true" />{title}</h3>{hint && <p className="small mt">{hint}</p>}{children}
-  </motion.div>;
+  </motion.div></GameTitle.Provider>;
 }
 function Flip({ front, back, h = 170 }) {
   const [o, setO] = useState(false);
@@ -97,13 +100,13 @@ function Tabs({ items, value, onChange, id }) {
 
 /* ---------- opción múltiple ---------- */
 function MCQ({ items, mod, pts = 10, cols, livePrefix }) {
-  const { addXp, finish } = useGame();
+  const { addXp, finish } = useGame(); const rec = useActRecord();
   const [ans, setAns] = useState({});
   const pick = (i, j) => {
     if (i in ans) return;
     const nx = { ...ans, [i]: j }; setAns(nx);
     if (j === items[i].c) addXp(pts);
-    if (Object.keys(nx).length === items.length) { finish(mod); if (items.every((it, k) => nx[k] === it.c)) party(); }
+    if (Object.keys(nx).length === items.length) { rec(items.filter((it, k) => nx[k] === it.c).length, items.length); finish(mod); if (items.every((it, k) => nx[k] === it.c)) party(); }
   };
   return <div className={cols ? 'grid2 mt' : 'mcqList mt'}>{items.map((it, i) => {
     const a = ans[i];
@@ -123,7 +126,7 @@ function MCQ({ items, mod, pts = 10, cols, livePrefix }) {
 
 /* ---------- juego de clasificar con arrastre ---------- */
 function SortGame({ id, bins, items, pts, mod }) {
-  const { addXp, finish } = useGame();
+  const { addXp, finish } = useGame(); const rec = useActRecord();
   const init = useMemo(() => shuffle(items.map((it, i) => i)), [items]);
   const [place, setPlace] = useState(() => Object.fromEntries(items.map((_, i) => [i, null])));
   const [order] = useState(init);
@@ -142,6 +145,7 @@ function SortGame({ id, bins, items, pts, mod }) {
     const left = items.filter((_, i) => place[i] === null).length;
     const ok = items.filter((it, i) => place[i] === it[1]).length;
     setChecked(true);
+    if (!left) rec(ok, items.length);
     if (left) setMsg(`${ok} correctas. Aún quedan ${left} fichas por ubicar.`);
     else if (ok === items.length) { setMsg('¡Excelente! Todo bien clasificado.'); finish(mod); party(); if (!scored.current) { scored.current = true; addXp(pts); } }
     else setMsg(`${ok} de ${items.length} correctas. Mueve las rojas y vuelve a comprobar.`);
@@ -813,7 +817,7 @@ function App() {
     student.setLocalProgress(progress);
     if (firstSave.current) { firstSave.current = false; return; }
     if (!user.token) return;
-    const t = setTimeout(() => { student.save(user.token, { visited: progress.visited, done: progress.done, pts: sessPts }).catch(() => { }); }, 1500);
+    const t = setTimeout(() => { student.save(user.token, { visited: progress.visited, done: progress.done, pts: sessPts, acts: progress.acts || {} }).catch(() => { }); }, 1500);
     return () => clearTimeout(t);
   }, [progress, sessPts, user]);
   const [card, setCard] = useState(false);
@@ -848,6 +852,7 @@ function App() {
   const setTeams = t => { setTeamsS(t); store.set('do-teams', t); };
   const ctx = useMemo(() => ({ done, teams, setTeams, active, setActive, teacher, setTeacher, toggleTeacher, user, logout, openPanel: () => setPanel(true), openWorks: () => setWorksOpen(true), session, setSession, askFull, openCard: () => setCard(true), mobile, openU, openUnit, closeUnit, goTo,
     addXp: n => { const k = lastSec.current || 'otros'; setSessPts(p => ({ ...p, [k]: (p[k] || 0) + n })); setTeamsS(ts => { const nt = ts.map((t, k2) => k2 === active ? { ...t, pts: t.pts + n } : t); store.set('do-teams', nt); return nt; }); },
+    recordAct: (id, ok, total) => { if (teacher) return; setProgress(p => { const a = p.acts || {}, c = a[id]; return { ...p, acts: { ...a, [id]: c ? { ...c, b: Math.max(c.b, ok) } : { f: ok, b: ok, t: total } } }; }); },
     saveReto: n => { setSessPts(p => ({ ...p, retoq: Math.max(p.retoq || 0, n) })); setProgress(p => (p.done && 'reto1' in p.done) ? p : { ...p, done: { ...(p.done || {}), reto1: n } }); },
     saveMill: n => { setSessPts(p => ({ ...p, mill: Math.max(p.mill || 0, n) })); setProgress(p => (p.done && 'mill1' in p.done) ? p : { ...p, done: { ...(p.done || {}), mill1: n } }); },
     finish: m => setProgress(p => (p.done || {})[m] ? p : { ...p, done: { ...p.done, [m]: Date.now() } }) }), [done, teams, active, teacher, session, mobile, openU, user, progress]);
@@ -905,4 +910,4 @@ function App() {
 }
 
 export default App;
-export { useGame, Game, Flip, Tabs, MCQ, SortGame, Recap, Src, LET, spring, party, shuffle, Timer, Caso, Intel, Lienzo, Rubrica, Familias, Enfoques, Cycle };
+export { useGame, useActRecord, Game, Flip, Tabs, MCQ, SortGame, Recap, Src, LET, spring, party, shuffle, Timer, Caso, Intel, Lienzo, Rubrica, Familias, Enfoques, Cycle };

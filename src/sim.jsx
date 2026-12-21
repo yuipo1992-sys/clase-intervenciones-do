@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as D from './data.js';
-import { useGame, party } from './App.jsx';
+import { useGame, useActRecord, party } from './App.jsx';
 
 const rnd = n => { try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; } catch (e) { return Math.floor(Math.random() * n); } };
 const mix = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -167,7 +167,7 @@ const ETHICS = [
 const STEPS = ['Caso', 'Evidencia', 'Dilema', 'Diagnóstico', 'Intervención', 'Resultado'];
 
 export function DiagSim() {
-  const { addXp, finish } = useGame();
+  const { addXp, finish } = useGame(); const rec = useActRecord();
   const [step, setStep] = useState(0);
   const [got, setGot] = useState([]);
   const [eth, setEth] = useState(null);
@@ -201,7 +201,7 @@ export function DiagSim() {
     return { ev, evNotes, hit, miss, wrong, dxPts, unsupported, pl, indPts, e, total };
   }, [got, causes, plan, ind, eth]);
 
-  useEffect(() => { if (step === 5 && !scored) { setScored(true); addXp(Math.round(res.total / 4)); finish('u3'); if (res.total >= 85) party(160); } }, [step]);
+  useEffect(() => { if (step === 5) rec(Math.max(0, Math.min(100, Math.round(res.total))), 100); if (step === 5 && !scored) { setScored(true); addXp(Math.round(res.total / 4)); finish('u3'); if (res.total >= 85) party(160); } }, [step]);
   const restart = () => { setGot([]); setEth(null); setCauses([]); setPlan(null); setInd([]); setScored(false); go(0); };
   const level = res.total >= 85 ? ['Diagnóstico de nivel profesional', 'ok'] : res.total >= 65 ? ['Buen diagnóstico, con detalles por ajustar', 'mid'] : ['Diagnóstico incompleto: repite la simulación', 'bad'];
 

@@ -3,7 +3,7 @@ import { motion, AnimatePresence, Reorder } from 'framer-motion';
 import * as C from './course.js';
 import * as D from './data.js';
 import { GroupWheel, DiagSim } from './sim.jsx';
-import { useGame, Game, Flip, Tabs, MCQ, SortGame, Recap, Src, LET, spring, party, shuffle, Timer, Caso, Intel, Lienzo, Rubrica, Familias, Enfoques, Cycle } from './App.jsx';
+import { useGame, useActRecord, Game, Flip, Tabs, MCQ, SortGame, Recap, Src, LET, spring, party, shuffle, Timer, Caso, Intel, Lienzo, Rubrica, Familias, Enfoques, Cycle } from './App.jsx';
 
 /* ---------- piezas ---------- */
 export function Unit({ id, n, week, title, children, tone }) {
@@ -64,14 +64,14 @@ function Copy({ text, label = 'Copiar' }) {
   return <span className="row"><button onClick={go}>{label}</button><span className="small" aria-live="polite">{m}</span></span>;
 }
 function OrderList({ id, items, mod, pts = 20, label }) {
-  const { addXp, finish } = useGame();
+  const { addXp, finish } = useGame(); const rec = useActRecord();
   const fresh = () => { let s; do { s = shuffle(items.map((_, i) => i)); } while (s.every((v, i) => v === i)); return s; };
   const [ord, setOrd] = useState(fresh);
   const [chk, setChk] = useState(false);
   const scored = useRef(false);
   const ok = ord.filter((v, i) => v === i).length;
   const mv = (k, d) => { const j = k + d; if (j < 0 || j >= ord.length) return; const n = ord.slice(); [n[k], n[j]] = [n[j], n[k]]; setOrd(n); setChk(false); };
-  const check = () => { setChk(true); if (ok === items.length) { finish(mod); party(); if (!scored.current) { scored.current = true; addXp(pts); } } };
+  const check = () => { setChk(true); rec(ok, items.length); if (ok === items.length) { finish(mod); party(); if (!scored.current) { scored.current = true; addXp(pts); } } };
   return <>
     <Reorder.Group axis="y" values={ord} onReorder={v => { setOrd(v); setChk(false); }} className="reo">
       {ord.map((v, k) => <Reorder.Item key={v} value={v} className={'reoItem' + (chk ? (v === k ? ' good' : ' wrong') : '')} whileDrag={{ scale: 1.03 }}>

@@ -1050,3 +1050,10 @@ button.danger{border-color:#be123c;color:#be123c}
 .pAvgLine{margin:10px 0 4px;font-size:16px}.pAvgLine b{color:#C4F82A;font-size:22px}.pAvgLine small{color:#cbd5e1}
 .pNotas .small{color:#cbd5e1;margin:4px 0 0}
 .pNum.pAvg b{color:#7C3AED}
+.pFinal{background:#111827;color:#fff;border-radius:16px;padding:14px 16px;border:3px solid #C4F82A}
+.pFinTop{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.pFinTop h3{margin:0;color:#fff;font-size:18px;flex:1}.pFinTop b{font-size:42px;color:#C4F82A;line-height:1}.pFinTop span{color:#cbd5e1}
+.pFinal table,.pActs table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.pFinal th,.pFinal td{text-align:left;padding:7px 6px;border-bottom:1px solid #ffffff22}.pFinal th{color:#cbd5e1;font-weight:600}.pFinal td b{color:#C4F82A}
+.pActs{border:2px solid var(--line,#e5e7eb);border-radius:16px;padding:14px 16px}.pActs h3{margin:0;font-size:18px}.pActs h3 small{font-weight:500;color:#64748b;font-size:14px}
+.pActs th,.pActs td{text-align:left;padding:6px;border-bottom:1px solid var(--line,#e5e7eb)}.pActs tr.off td{color:#94a3b8}
+@media (max-width:760px){.pFinal table,.pActs table{font-size:12.5px}}
