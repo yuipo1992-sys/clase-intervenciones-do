@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LADDER, SAFE, LEVELS } from './millon.js';
+import { LADDER, SAFE, LEVELS, nota } from './millon.js';
 import { useGame, party } from './App.jsx';
 import { game } from './api.js';
 
@@ -134,8 +134,8 @@ function MillonGame() {
     <motion.div className="mlEnd" initial={{ opacity: 0, scale: .92 }} animate={{ opacity: 1, scale: 1 }}>
       <span className="mlBig">{result.why === 'win' ? '🏖️' : result.correct >= 10 ? '🎉' : result.correct >= 5 ? '👏' : '💪'}</span>
       <h3>{result.why === 'win' ? '¡Te vas de vacaciones tranquilo!' : result.why === 'walk' ? 'Te retiraste a tiempo' : result.why === 'time' ? 'Se acabó el tiempo' : 'Respuesta incorrecta'}</h3>
-      <p className="mlPrize">{fmt(result.prize)} <small>puntos</small></p>
-      <p>Respondiste bien <b>{result.correct} de 15</b> preguntas.</p>
+      <div className="mlNota ok"><small>Tu nota</small><b>{nota(result.correct)}</b><span>de 100</span></div>
+      <p>Respondiste bien <b>{result.correct} de 15</b> preguntas · {fmt(result.prize)} puntos en el juego.</p>
       {result.why !== 'win' && result.why !== 'walk' && q && <div className="mlWhy"><p className="small">La respuesta correcta era <b>{L[q.c]}: {q.o[q.c]}</b>.</p><p className="small">{q.w}</p></div>}
       <motion.button className="mlGo" onClick={start} whileTap={{ scale: .96 }}>Jugar de nuevo</motion.button>
     </motion.div>

@@ -65,3 +65,6 @@ export const LEVELS = [
     { q: 'Un objetivo dice: «Mejorar el clima laboral». ¿Qué le falta para ser SMART?', o: ['Nada, ya es SMART', 'Ser más corto', 'Una meta medible y una fecha límite', 'Un logotipo'], c: 2, h: 'Revisa la M y la T.', w: 'Le falta un número (por ejemplo, 75 % favorable) y un plazo (por ejemplo, en 6 meses).' }
   ]
 ];
+
+// Nota de 0 a 100, proporcional a las respuestas correctas de 15.
+export const nota = n => Math.round((n / 15) * 100);
