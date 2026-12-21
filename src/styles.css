@@ -678,7 +678,7 @@ button.danger{border-color:#be123c;color:#be123c}
 .dots i.v,.pLeg i.v{background:#ddd0fb;color:#4c1d95}.dots i.d,.pLeg i.d{background:#C4F82A;color:#111827}
 .dots{display:flex;gap:4px}
 .pList{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
-.pList button{width:100%;display:grid;grid-template-columns:minmax(0,1.6fr) auto 90px 80px;gap:14px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:16px;padding:12px 16px;font-weight:400;background:var(--bg)}
+.pList button{width:100%;display:grid;grid-template-columns:minmax(0,1.6fr) auto 84px 84px 70px;gap:14px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:16px;padding:12px 16px;font-weight:400;background:var(--bg)}
 .pList button:hover{border-color:#7C3AED}
 .pName{display:grid}.pName b{font-size:16px}.pName small,.pNum small{color:var(--soft);font-size:12.5px}
 .pNum{display:grid;text-align:right}.pNum b{font-size:20px}
@@ -958,3 +958,68 @@ button.danger{border-color:#be123c;color:#be123c}
 .works:fullscreen .xBar{margin:0 auto 10px;width:100%;max-width:1400px}
 .xPage{gap:15px;padding:22px 26px 18px}
 .xFsHint{display:none;font-size:13px;color:var(--soft)}.works:fullscreen .xFsHint{display:inline}
+.pMill{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;background:#1b1145;color:#fff;border-radius:14px;padding:10px 14px}.pMill b{color:#C4F82A}
+@media (max-width:760px){.pList button{grid-template-columns:1fr auto auto}}
+
+/* ---------- El Reto del Millón ---------- */
+.mlWrap{background:radial-gradient(circle at 50% 0%,#3b1d8f,#0b1430 60%);color:#fff;border-radius:28px;padding:24px;scroll-margin-top:80px;box-shadow:0 20px 50px #11182740}
+.mlIntro{display:grid;gap:18px;justify-items:center;text-align:center;max-width:680px;margin:0 auto;padding:10px 0}
+.mlLogo{display:grid;justify-items:center;gap:2px;background:linear-gradient(160deg,#1e1650,#0b1430);border:3px solid #C4F82A;border-radius:50%;width:230px;height:230px;align-content:center;box-shadow:0 0 0 8px #7C3AED55,0 0 60px #7C3AED88}
+.mlLogo span{font-size:46px}.mlLogo b{font-size:24px;line-height:1.1;color:#C4F82A;max-width:170px}.mlLogo small{font-size:11.5px;color:#cbd5e1;max-width:170px}
+.mlRules{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:left;width:100%}
+.mlRules li{background:#ffffff12;border-radius:14px;padding:10px 14px;font-size:15.5px;line-height:1.4}.mlRules b{color:#C4F82A}
+.mlNote{color:#cbd5e1;margin:0}
+.mlGo{background:#C4F82A;color:#111827;border:0;font-weight:900;font-size:19px;padding:14px 30px;border-radius:999px;box-shadow:0 10px 30px #C4F82A44}
+.mlGo.sm{font-size:16px;padding:10px 20px}
+.mlGame{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:22px}
+.mlMain{display:grid;gap:14px;align-content:start}
+.mlTop{display:flex;align-items:center;gap:12px}
+.mlLevel,.mlFor{background:#ffffff12;border-radius:14px;padding:6px 14px;display:grid}
+.mlLevel small,.mlFor small{font-size:11.5px;color:#cbd5e1;text-transform:uppercase;letter-spacing:.06em}
+.mlLevel b{font-size:26px;line-height:1}.mlLevel b span{font-size:15px;color:#94a3b8}
+.mlFor b{font-size:22px;color:#C4F82A;line-height:1.1}
+.mlTime{margin-left:auto;position:relative;width:62px;height:62px;flex:none}
+.mlTime svg{width:100%;height:100%;transform:rotate(-90deg)}
+.mlTime .bg{fill:none;stroke:#ffffff22;stroke-width:5}.mlTime .fg{fill:none;stroke:#C4F82A;stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.mlTime b{position:absolute;inset:0;display:grid;place-items:center;font-size:20px}
+.mlTime.hot .fg{stroke:#f43f5e}.mlTime.hot b{color:#fda4af}
+.mlLives{display:flex;gap:8px;flex-wrap:wrap}
+.mlLives button{background:#ffffff14;color:#fff;border:2px solid #C4F82A;border-radius:999px;font-weight:800;font-size:14px;padding:6px 14px;min-height:40px}
+.mlLives button:disabled{opacity:.3;border-color:#94a3b8;text-decoration:line-through}
+.mlQ{background:linear-gradient(90deg,#1e1650,#3b1d8f,#1e1650);border:2px solid #a78bfa;border-radius:22px;padding:22px 24px;font-size:clamp(18px,2.1vw,25px);font-weight:800;line-height:1.35;text-align:center;box-shadow:0 0 30px #7C3AED55}
+.mlHint{margin:10px 0 0;background:#C4F82A22;border-left:5px solid #C4F82A;border-radius:12px;padding:10px 14px}
+.mlOpts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.mlO{display:flex;align-items:center;gap:12px;text-align:left;background:#111827;color:#fff;border:2px solid #a78bfa;border-radius:999px;padding:12px 18px;font-size:16.5px;font-weight:600;min-height:58px;line-height:1.3}
+.mlO:not(:disabled):hover{border-color:#C4F82A}
+.mlL{flex:none;color:#C4F82A;font-weight:900}
+.mlO.sel{background:#f59e0b;border-color:#fbbf24;color:#111827}.mlO.sel .mlL{color:#111827}
+.mlO.wait{background:#f59e0b;border-color:#fbbf24;color:#111827;animation:mlBlink .4s ease-in-out infinite alternate}
+.mlO.ok{background:#22c55e;border-color:#86efac;color:#052e16}.mlO.ok .mlL{color:#052e16}
+.mlO.no{background:#e11d48;border-color:#fda4af}
+.mlO:disabled{opacity:1}
+@keyframes mlBlink{to{filter:brightness(1.35)}}
+.mlAct{display:flex;flex-wrap:wrap;gap:10px;align-items:center;min-height:48px}
+.mlAct>button:not(.mlGo){background:#ffffff14;color:#fff;border:1px solid #ffffff44}
+.mlWalk{font-size:14px}
+.mlAsk{font-size:18px}.mlAsk.okc{color:#86efac}.mlAsk.noc{color:#fda4af}.mlAsk.pulse{animation:mlBlink .5s infinite alternate}
+.mlExp{margin:0;background:#ffffff10;border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.45;color:#e2e8f0}
+.mlLadder{list-style:none;margin:0;padding:10px;display:grid;gap:3px;background:#0b1430;border:2px solid #3b1d8f;border-radius:18px;align-self:start}
+.mlLadder li{display:flex;justify-content:space-between;padding:4px 12px;border-radius:10px;font-size:14px;color:#cbd5e1}
+.mlLadder li span{color:#94a3b8;font-weight:700}
+.mlLadder li.safe{color:#fff;font-weight:800}.mlLadder li.safe b{color:#C4F82A}
+.mlLadder li.done{opacity:.55}
+.mlLadder li.cur{background:#f59e0b;color:#111827;font-weight:900;opacity:1}.mlLadder li.cur span,.mlLadder li.cur b{color:#111827}
+.mlEnd{display:grid;justify-items:center;gap:8px;text-align:center;padding:16px 0}
+.mlBig{font-size:64px}.mlEnd h3{margin:0;font-size:28px}
+.mlPrize{margin:0;font-size:clamp(40px,6vw,64px);font-weight:900;color:#C4F82A;line-height:1}.mlPrize small{font-size:18px;color:#cbd5e1}
+.mlWhy{background:#ffffff10;border-radius:14px;padding:8px 16px;max-width:620px}.mlWhy p{margin:4px 0}
+@media (max-width:860px){
+  .mlWrap{padding:16px;border-radius:22px}
+  .mlGame{grid-template-columns:1fr}
+  .mlLadder{order:-1;display:flex;flex-direction:row-reverse;overflow-x:auto;gap:4px;padding:6px}
+  .mlLadder li{flex:none;flex-direction:column;align-items:center;padding:4px 8px;font-size:11.5px}
+  .mlOpts{grid-template-columns:1fr}
+  .mlO{border-radius:18px}
+  .mlQ{padding:16px;border-radius:18px}
+  .mlLogo{width:190px;height:190px}.mlLogo b{font-size:20px}
+}

@@ -8,6 +8,7 @@ import * as C from './course.js';
 import portada from './portada.jpg';
 import { Ingreso, AdminLogin, AdminPanel } from './access.jsx';
 import { FinalWorks } from './works.jsx';
+import { Millon } from './millon.jsx';
 import { student, admin, emptyProgress } from './api.js';
 import { Unit1, Unit2, Unit3, Unit4, Unit5, Unit6, Unit7, Unit8, WeekMap, Grading, DiagRubric, Biblio } from './units.jsx';
 
@@ -243,7 +244,7 @@ function TopBar() {
       {user && <button className="tb" onClick={logout}>Salir</button>}
       <button className={'tb fsBtn' + (isFull ? ' on' : '')} onClick={askFull} aria-pressed={isFull} title="Pantalla completa (tecla F)"><span className="fsIco" aria-hidden="true" /><span className="fsTxt">{isFull ? 'Salir' : 'Pantalla completa'}</span></button>
     </div>
-    <nav className="scroll" aria-label="Módulos"><a href="#ruta">Ruta</a>{C.units.map((m, i) => <a key={m[0]} href={'#' + m[0]}>{i + 1}. {m[1].replace('¿Qué es el desarrollo organizacional?', 'Fundamentos del DO')}</a>)}<a href="#reto">Reto final</a><a href="#eval">Evaluación</a><a href="#fuentes">Fuentes</a></nav>
+    <nav className="scroll" aria-label="Módulos"><a href="#ruta">Ruta</a>{C.units.map((m, i) => <a key={m[0]} href={'#' + m[0]}>{i + 1}. {m[1].replace('¿Qué es el desarrollo organizacional?', 'Fundamentos del DO')}</a>)}<a href="#millon">💎 Reto del Millón</a><a href="#reto">Reto final</a><a href="#eval">Evaluación</a><a href="#fuentes">Fuentes</a></nav>
   </div></div>;
 }
 
@@ -734,7 +735,7 @@ function useMobile() {
   useEffect(() => { const q = matchMedia(MQ); const f = () => setM(q.matches); f(); q.addEventListener ? q.addEventListener('change', f) : q.addListener(f); return () => { q.removeEventListener ? q.removeEventListener('change', f) : q.removeListener(f); }; }, []);
   return m;
 }
-const navItems = [['ruta', 'Ruta del curso', '◎'], ...C.units.map((u, i) => [u[0], u[1], String(i + 1)]), ['reto', 'Reto final', '★'], ['eval', 'Evaluación', '%'], ['fuentes', 'Fuentes', '§']];
+const navItems = [['ruta', 'Ruta del curso', '◎'], ...C.units.map((u, i) => [u[0], u[1], String(i + 1)]), ['millon', 'El Reto del Millón', '💎'], ['reto', 'Reto final', '★'], ['eval', 'Evaluación', '%'], ['fuentes', 'Fuentes', '§']];
 function useCurrent() {
   const [cur, setCur] = useState('inicio');
   useEffect(() => {
@@ -846,6 +847,7 @@ function App() {
   const setTeams = t => { setTeamsS(t); store.set('do-teams', t); };
   const ctx = useMemo(() => ({ done, teams, setTeams, active, setActive, teacher, setTeacher, toggleTeacher, user, logout, openPanel: () => setPanel(true), openWorks: () => setWorksOpen(true), session, setSession, askFull, openCard: () => setCard(true), mobile, openU, openUnit, closeUnit, goTo,
     addXp: n => { const k = lastSec.current || 'otros'; setSessPts(p => ({ ...p, [k]: (p[k] || 0) + n })); setTeamsS(ts => { const nt = ts.map((t, k2) => k2 === active ? { ...t, pts: t.pts + n } : t); store.set('do-teams', nt); return nt; }); },
+    saveMill: n => { setSessPts(p => ({ ...p, mill: Math.max(p.mill || 0, n) })); setProgress(p => (p.done && 'mill1' in p.done) ? p : { ...p, done: { ...(p.done || {}), mill1: n } }); },
     finish: m => setProgress(p => (p.done || {})[m] ? p : { ...p, done: { ...p.done, [m]: Date.now() } }) }), [done, teams, active, teacher, session, mobile, openU, user, progress]);
   if (!user && !teacher) return <MotionConfig reducedMotion="user"><Ctx.Provider value={ctx}>
     <Ingreso onStudent={onStudent} onTeacher={() => setAskAdmin(true)} />
@@ -875,6 +877,10 @@ function App() {
         <div className="card bookCard mt2"><p className="kicker">Objetivo general del curso</p><p className="def" style={{ fontSize: 'clamp(19px,2vw,24px)' }}>Aplicar intervenciones básicas en el desarrollo organizacional para fomentar mejoras en la cultura, el clima laboral y la efectividad de los equipos dentro de las organizaciones.</p></div>
       </div></section>
       <Unit1 /><Unit2 /><Unit3 /><Unit4 /><Unit5 /><Unit6 /><Unit7 /><Unit8 />
+      <section className="band mod" id="millon"><div className="wrap">
+        <div className="modHead"><div><p className="modNum">Examen final · Repaso de todo el curso</p><h2>El Reto del Millón</h2></div></div>
+        <Millon />
+      </div></section>
       <section className="band mod" id="reto"><div className="wrap">
         <div className="modHead"><div><p className="modNum">Cierre del curso</p><h2>Reto relámpago final</h2></div></div>
         <p className="lead">Doce preguntas de todo el curso, con 20 segundos cada una. Usa «¿Quién responde?» para elegir a alguien del grupo.</p>
