@@ -712,7 +712,7 @@ function CoverStage() {
 const DUE = new Date('2026-12-16T23:59:59-06:00');
 function FinalWork() {
   const days = Math.ceil((DUE - Date.now()) / 864e5);
-  const when = days > 1 ? `Faltan ${days} días` : days === 1 ? 'Se entrega mañana' : days === 0 ? 'Se entrega hoy' : 'Fecha de entrega cumplida';
+  const when = days > 1 ? `Faltan ${days} días` : days === 1 ? 'Se entrega mañana' : days === 0 ? 'Se entrega hoy' : 'Plazo de entrega cerrado';
   return <section className="fwBand" aria-label="Trabajo final">
     <motion.div className="wrap fw" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .4 }}>
       <div className="fwTxt">
