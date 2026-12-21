@@ -1,6 +1,6 @@
 import { GameSwitchLive } from './millon.jsx';
 import { nota, notasFinales } from './millon.js';
-import { ACTS, pct, notaFinal } from './acts.js';
+import { ACTS, pct, notaFinal, notasUnidades } from './acts.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as C from './course.js';
@@ -96,7 +96,7 @@ const stats = p => {
   const v = UNITS.filter(u => p.visited?.[u]).length, d = UNITS.filter(u => p.done?.[u]).length;
   const pt = { ...(p.pts || {}) }; const mill = pt.mill; delete pt.mill;
   delete pt.retoq;
-  return { v, d, pts: Object.values(pt).reduce((a, b) => a + (+b || 0), 0), reto: !!p.done?.reto, mill: mill ?? null, mill1: p.done && 'mill1' in p.done ? p.done.mill1 : null, nf: notasFinales(p), fin: notaFinal(p), nact: ACTS.filter(x => p.acts?.[x.id]).length };
+  return { v, d, pts: Object.values(pt).reduce((a, b) => a + (+b || 0), 0), reto: !!p.done?.reto, mill: mill ?? null, mill1: p.done && 'mill1' in p.done ? p.done.mill1 : null, nf: notasFinales(p), fin: notaFinal(p), nu: notasUnidades(p), nact: ACTS.filter(x => p.acts?.[x.id]).length };
 };
 
 export function AdminPanel({ onClose, onLogout, onWorks }) {
@@ -114,7 +114,7 @@ export function AdminPanel({ onClose, onLogout, onWorks }) {
     const L = (list || []).map(s => ({ ...s, ...stats(s.progress) }));
     const f = norm(q).join(' ');
     const out = L.filter(s => !q.trim() || norm(s.full_name).join(' ').includes(f) || s.cedula.includes(q.replace(/\D/g, '') || '¬'));
-    const by = { mill: (a, b) => b.fin.total - a.fin.total, name: (a, b) => a.full_name.localeCompare(b.full_name, 'es'), last: (a, b) => new Date(b.last_seen) - new Date(a.last_seen), done: (a, b) => b.d - a.d || b.v - a.v, pts: (a, b) => b.pts - a.pts };
+    const by = { unid: (a, b) => b.nu.prom - a.nu.prom, mill: (a, b) => b.fin.total - a.fin.total, name: (a, b) => a.full_name.localeCompare(b.full_name, 'es'), last: (a, b) => new Date(b.last_seen) - new Date(a.last_seen), done: (a, b) => b.d - a.d || b.v - a.v, pts: (a, b) => b.pts - a.pts };
     return out.sort(by[sort]);
   }, [list, q, sort]);
 
@@ -131,8 +131,8 @@ export function AdminPanel({ onClose, onLogout, onWorks }) {
   }, [list]);
 
   const csv = () => {
-    const head = ['Nombre', 'Cédula', 'Primer ingreso', 'Último ingreso', 'Ingresos', 'Unidades vistas', 'Unidades completadas', 'Puntos', 'Reto relámpago: terminado', 'Reto relámpago: aciertos 1.er intento (de 12)', 'Reto relámpago: nota 1.er intento', 'Reto relámpago: mejor (de 12)', 'Reto relámpago: nota mejor', 'Vacaciones tranquilo: aciertos 1.er intento (de 15)', 'Vacaciones tranquilo: nota 1.er intento', 'Vacaciones tranquilo: mejor (de 15)', 'Vacaciones tranquilo: nota mejor', 'Promedio notas finales (1.er intento)', 'Actividades con nota', 'Trabajo investigación (35%)', 'Simulación nota 1.er intento', 'Simulación aporte (25%)', 'Examen nota 1.er intento', 'Examen aporte (40%)', 'NOTA FINAL', ...ACTS.map(x => 'Act. ' + x.u.toUpperCase() + ': ' + x.title + ' (nota 1.er intento)'), ...UNITS.map((u, i) => 'U' + (i + 1))];
-    const body = rows.map(s => [s.full_name, s.cedula, fmt(s.created_at), fmt(s.last_seen), s.visits, s.v, s.d, s.pts, s.reto ? 'Sí' : 'No', s.nf.reto.primero ?? (s.reto ? 'Sin registro' : ''), s.nf.reto.nota1 ?? '', s.nf.reto.mejor ?? '', s.nf.reto.notaMejor ?? '', s.nf.vac.primero ?? '', s.nf.vac.nota1 ?? '', s.nf.vac.mejor ?? '', s.nf.vac.notaMejor ?? '', s.nf.promedio ?? '', s.nf.cuantas, s.fin.parts[0].aporte, s.fin.parts[1].nota ?? '', s.fin.parts[1].aporte, s.fin.parts[2].nota ?? '', s.fin.parts[2].aporte, s.fin.total, ...ACTS.map(x => s.progress.acts?.[x.id] ? pct(s.progress.acts[x.id].f, s.progress.acts[x.id].t) : ''), ...UNITS.map(u => s.progress.done?.[u] ? 'Completada' : s.progress.visited?.[u] ? 'Vista' : '')]);
+    const head = ['Nombre', 'Cédula', 'Primer ingreso', 'Último ingreso', 'Ingresos', 'Unidades vistas', 'Unidades completadas', 'Puntos', 'Reto relámpago: terminado', 'Reto relámpago: aciertos 1.er intento (de 12)', 'Reto relámpago: nota 1.er intento', 'Reto relámpago: mejor (de 12)', 'Reto relámpago: nota mejor', 'Vacaciones tranquilo: aciertos 1.er intento (de 15)', 'Vacaciones tranquilo: nota 1.er intento', 'Vacaciones tranquilo: mejor (de 15)', 'Vacaciones tranquilo: nota mejor', 'Promedio notas finales (1.er intento)', 'Actividades con nota', ...UNITS.map((u, i) => 'Nota U' + (i + 1) + ' (por puntos)'), 'Promedio unidades (por puntos)', 'Reto relámpago: nota', 'Reto relámpago: origen de la nota', 'Trabajo investigación (35%)', 'Simulación nota 1.er intento', 'Simulación aporte (25%)', 'Examen nota 1.er intento', 'Examen aporte (40%)', 'NOTA FINAL', ...ACTS.map(x => 'Act. ' + x.u.toUpperCase() + ': ' + x.title + ' (nota 1.er intento)'), ...UNITS.map((u, i) => 'U' + (i + 1))];
+    const body = rows.map(s => [s.full_name, s.cedula, fmt(s.created_at), fmt(s.last_seen), s.visits, s.v, s.d, s.pts, s.reto ? 'Sí' : 'No', s.nf.reto.primero ?? (s.reto ? 'Sin registro' : ''), s.nf.reto.nota1 ?? '', s.nf.reto.mejor ?? '', s.nf.reto.notaMejor ?? '', s.nf.vac.primero ?? '', s.nf.vac.nota1 ?? '', s.nf.vac.mejor ?? '', s.nf.vac.notaMejor ?? '', s.nf.promedio ?? '', s.nf.cuantas, ...s.nu.us.map(x => x.nota), s.nu.prom, s.nu.reto.nota ?? '', s.nu.reto.fuente === 'repetido' ? `Repitió el reto (${s.nu.reto.pts} pts): no se puede separar` : s.nu.reto.fuente, s.fin.parts[0].aporte, s.fin.parts[1].nota ?? '', s.fin.parts[1].aporte, s.fin.parts[2].nota ?? '', s.fin.parts[2].aporte, s.fin.total, ...ACTS.map(x => s.progress.acts?.[x.id] ? pct(s.progress.acts[x.id].f, s.progress.acts[x.id].t) : ''), ...UNITS.map(u => s.progress.done?.[u] ? 'Completada' : s.progress.visited?.[u] ? 'Vista' : '')]);
     const t = '﻿' + [head, ...body].map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv;charset=utf-8' })); a.download = 'avance-TEC-RH-06-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
@@ -155,17 +155,19 @@ export function AdminPanel({ onClose, onLogout, onWorks }) {
         <div><b>{sum.reto}</b><span>terminaron el reto final</span></div>
       </div>
       <div className="pBar"><input type="search" placeholder="Buscar por nombre o cédula" value={q} onChange={e => setQ(e.target.value)} aria-label="Buscar estudiante" />
-        <label className="pSort">Ordenar<select value={sort} onChange={e => setSort(e.target.value)}><option value="name">Nombre</option><option value="last">Último ingreso</option><option value="done">Más avance</option><option value="pts">Puntos</option><option value="mill">Nota final</option></select></label>
+        <label className="pSort">Ordenar<select value={sort} onChange={e => setSort(e.target.value)}><option value="name">Nombre</option><option value="last">Último ingreso</option><option value="done">Más avance</option><option value="pts">Puntos</option><option value="mill">Nota final</option><option value="unid">Promedio de unidades</option></select></label>
         <span className="pLeg"><i className="d" />completada <i className="v" />vista <i />sin abrir</span></div>
       {!rows.length && <p className="mt">{list.length ? 'Ningún estudiante coincide con la búsqueda.' : 'Todavía no hay estudiantes registrados.'}</p>}
       <ul className="pList">{rows.map(s => <li key={s.id}><button onClick={() => setSel(s)}>
         <span className="pName"><b>{s.full_name}</b><small>{fmtCed(s.cedula)} · {ago(s.last_seen)}</small></span>
         <Dots p={s.progress} />
+        <span className="pNum"><b>{s.nu.prom}</b><small>Prom. unidades</small></span>
+        <span className="pNum"><b>{s.nu.reto.nota ?? (s.nu.reto.fuente === 'repetido' ? 'Rep.' : '—')}</b><small>Relámpago</small></span>
         <span className="pNum"><b>{s.fin.parts[1].nota ?? '—'}</b><small>Simulación</small></span>
         <span className="pNum"><b>{s.fin.parts[2].nota ?? '—'}</b><small>Examen</small></span>
         <span className="pNum pAvg"><b>{s.fin.total}</b><small>Nota final</small></span>
-        <span className="pNum"><b>{s.d}/8</b><small>completadas</small></span>
-        <span className="pNum"><b>{s.nact}/{ACTS.length}</b><small>actividades</small></span>
+        <span className="pNum"><b>{s.d}/8</b><small>unidades</small></span>
+        <span className="pNum"><b>{s.nact}/{ACTS.length}</b><small>juegos</small></span>
       </button></li>)}</ul>
       {missing.length > 0 && <details className="more mt2"><summary>Sin registrarse todavía ({missing.length} de la lista oficial)</summary><ul className="clean mt">{missing.map(p => <li key={p[1]}>{p[1]}</li>)}</ul><p className="small">Se compara por nombre y apellidos; si alguien se registró con otro nombre, puede aparecer aquí por error.</p></details>}
     </>}
@@ -182,6 +184,14 @@ export function AdminPanel({ onClose, onLogout, onWorks }) {
           <table><thead><tr><th>Componente</th><th>Peso</th><th>Nota</th><th>Aporte</th></tr></thead><tbody>
             {F.parts.map(x => <tr key={x.k}><td>{x.name}</td><td>{x.peso} %</td><td>{x.fijo ? 'Ganado por todos' : x.nota ?? 'Sin hacer (cuenta 0)'}</td><td><b>{x.aporte}</b></td></tr>)}
           </tbody></table>
+        </div>; })()}
+        {(() => { const N = notasUnidades(sel.progress); return <div className="pUnid mt">
+          <h3>Notas por unidad <small>(según los puntos registrados)</small></h3>
+          <div className="pUGrid">{N.us.map((x, i) => <div key={x.u} className={'pU' + (x.pts == null ? ' off' : '')}><small>U{i + 1}</small><b>{x.nota}</b><span>{x.pts == null ? 'sin puntos' : `${Math.min(x.pts, x.max)}/${x.max} pts`}{x.excede ? ' *' : ''}</span></div>)}
+            <div className="pU avg"><small>Promedio</small><b>{N.prom}</b><span>de 100</span></div>
+            <div className="pU"><small>⚡ Relámpago</small><b>{N.reto.nota ?? '—'}</b><span>{N.reto.fuente === 'aciertos' ? 'por aciertos' : N.reto.fuente === 'puntos' ? `${N.reto.pts}/120 pts` : N.reto.fuente === 'repetido' ? `repetido: ${N.reto.pts} pts` : N.reto.fuente}</span></div>
+          </div>
+          <p className="small">Nota = puntos ÷ máximo de la unidad × 100. Unidad sin puntos = 0. {N.us.some(x => x.excede) && '* Repitió la actividad: se toma el máximo. '}{N.reto.fuente === 'repetido' && 'Reto relámpago repetido: los puntos se sumaron y no se puede separar un intento; si lo hace de nuevo, su nota queda registrada.'}</p>
         </div>; })()}
         {(() => { const A = sel.progress.acts || {}; const hechas = ACTS.filter(x => A[x.id]); return <div className="pActs mt">
           <h3>Todas las actividades <small>({hechas.length} de {ACTS.length} hechas)</small></h3>

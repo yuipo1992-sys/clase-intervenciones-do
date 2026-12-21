@@ -678,7 +678,7 @@ button.danger{border-color:#be123c;color:#be123c}
 .dots i.v,.pLeg i.v{background:#ddd0fb;color:#4c1d95}.dots i.d,.pLeg i.d{background:#C4F82A;color:#111827}
 .dots{display:flex;gap:4px}
 .pList{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
-.pList button{width:100%;display:grid;grid-template-columns:minmax(0,1.6fr) auto 72px 72px 72px 78px 62px;gap:12px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:16px;padding:12px 16px;font-weight:400;background:var(--bg)}
+.pList button{width:100%;display:grid;grid-template-columns:minmax(0,1.4fr) auto 70px 66px 66px 62px 70px 60px 62px;gap:10px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:16px;padding:12px 16px;font-weight:400;background:var(--bg)}
 .pList button:hover{border-color:#7C3AED}
 .pName{display:grid}.pName b{font-size:16px}.pName small,.pNum small{color:var(--soft);font-size:12.5px}
 .pNum{display:grid;text-align:right}.pNum b{font-size:20px}
@@ -1057,3 +1057,9 @@ button.danger{border-color:#be123c;color:#be123c}
 .pActs{border:2px solid var(--line,#e5e7eb);border-radius:16px;padding:14px 16px}.pActs h3{margin:0;font-size:18px}.pActs h3 small{font-weight:500;color:#64748b;font-size:14px}
 .pActs th,.pActs td{text-align:left;padding:6px;border-bottom:1px solid var(--line,#e5e7eb)}.pActs tr.off td{color:#94a3b8}
 @media (max-width:760px){.pFinal table,.pActs table{font-size:12.5px}}
+.pUnid{border:2px solid #7C3AED;border-radius:16px;padding:14px 16px}.pUnid h3{margin:0 0 10px;font-size:18px}.pUnid h3 small{font-weight:500;color:#64748b;font-size:14px}
+.pUGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}
+.pU{display:grid;justify-items:center;background:#f5f3ff;border-radius:12px;padding:8px 4px;text-align:center}
+.pU small{font-size:12px;color:#6d28d9;font-weight:700}.pU b{font-size:26px;line-height:1.1;color:#111827}.pU span{font-size:11.5px;color:#64748b}
+.pU.off{background:#f1f5f9}.pU.off b{color:#94a3b8}
+.pU.avg{background:#111827}.pU.avg small{color:#C4F82A}.pU.avg b{color:#C4F82A}.pU.avg span{color:#cbd5e1}

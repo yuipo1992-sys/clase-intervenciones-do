@@ -50,3 +50,23 @@ export const notaFinal = p => {
   const total = Math.round(parts.reduce((s, x) => s + x.aporte, 0) * 10) / 10;
   return { parts, total, faltan: parts.filter(x => x.nota == null).map(x => x.k) };
 };
+
+// ---------- Notas por unidad a partir de los puntos registrados ----------
+// Máximo de puntos posible en cada unidad (suma de sus juegos, según el código de la clase).
+export const MAXU = { u1: 90, u2: 50, u3: 55, u4: 110, u5: 30, u6: 80, u7: 30, u8: 60 };
+export const MAX_RETO = 120; // 12 preguntas × 10 puntos
+export const notasUnidades = p => {
+  p = p || {}; const pt = p.pts || {}, d = p.done || {};
+  const us = Object.entries(MAXU).map(([u, m]) => {
+    const v = pt[u] == null ? null : +pt[u];
+    return { u, max: m, pts: v, hecha: !!d[u], nota: v == null ? 0 : Math.round(Math.min(v, m) / m * 100), excede: v != null && v > m };
+  });
+  const prom = Math.round(us.reduce((s, x) => s + x.nota, 0) / us.length);
+  // Reto relámpago: si ya hay aciertos guardados (desde el 20-dic) se usan; si no, los puntos (10 por acierto).
+  const rp = pt.reto == null ? null : +pt.reto;
+  const reto = 'reto1' in d ? { nota: Math.round(d.reto1 / 12 * 100), fuente: 'aciertos' }
+    : rp == null ? { nota: null, fuente: d.reto ? 'sin puntos' : 'sin hacer' }
+    : rp > MAX_RETO ? { nota: null, fuente: 'repetido', pts: rp }
+    : { nota: Math.round(rp / MAX_RETO * 100), fuente: 'puntos', pts: rp };
+  return { us, prom, reto };
+};
