@@ -38,7 +38,7 @@ export function GameSwitch({ open, setOpen, compact }) {
   };
   return <div className={'mlSwitch' + (open ? ' on' : '') + (compact ? ' compact' : '')}>
     <span className="mlDot" />
-    <div className="mlSwTxt"><b>El Reto del Millón: {open == null ? 'verificando…' : open ? 'ABIERTO' : 'CERRADO'}</b>
+    <div className="mlSwTxt"><b>🏖️ El juego del examen: {open == null ? 'verificando…' : open ? 'ABIERTO' : 'CERRADO'}</b>
       <small>{open ? 'Los estudiantes pueden jugar ahora.' : 'Los estudiantes ven una pantalla de espera.'}</small></div>
     <button disabled={busy || open == null} onClick={flip}>{busy ? 'Guardando…' : open ? '🔒 Cerrar el juego' : '🔓 Abrir el juego'}</button>
     {msg && <p className="small mlSwErr">{msg}</p>}
@@ -116,7 +116,7 @@ function MillonGame() {
   if (phase === 'intro') return <div className="mlWrap" ref={box}>
     <div className="mlIntro">
       <motion.div className="mlLogo" initial={{ scale: .6, rotate: -8, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 140, damping: 12 }}>
-        <span>💎</span><b>El Reto del Millón</b><small>TEC-RH-06 · Desarrollo Organizacional</small>
+        <span>🏖️</span><b>¿Quién quiere irse de vacaciones tranquilo?</b><small>TEC-RH-06 · Desarrollo Organizacional</small>
       </motion.div>
       <ul className="mlRules">
         <li><b>15 preguntas</b> de las 8 unidades, de fáciles a difíciles.</li>
@@ -132,8 +132,8 @@ function MillonGame() {
 
   if (phase === 'end') return <div className="mlWrap" ref={box}>
     <motion.div className="mlEnd" initial={{ opacity: 0, scale: .92 }} animate={{ opacity: 1, scale: 1 }}>
-      <span className="mlBig">{result.why === 'win' ? '🏆' : result.correct >= 10 ? '🎉' : result.correct >= 5 ? '👏' : '💪'}</span>
-      <h3>{result.why === 'win' ? '¡Ganaste el millón!' : result.why === 'walk' ? 'Te retiraste a tiempo' : result.why === 'time' ? 'Se acabó el tiempo' : 'Respuesta incorrecta'}</h3>
+      <span className="mlBig">{result.why === 'win' ? '🏖️' : result.correct >= 10 ? '🎉' : result.correct >= 5 ? '👏' : '💪'}</span>
+      <h3>{result.why === 'win' ? '¡Te vas de vacaciones tranquilo!' : result.why === 'walk' ? 'Te retiraste a tiempo' : result.why === 'time' ? 'Se acabó el tiempo' : 'Respuesta incorrecta'}</h3>
       <p className="mlPrize">{fmt(result.prize)} <small>puntos</small></p>
       <p>Respondiste bien <b>{result.correct} de 15</b> preguntas.</p>
       {result.why !== 'win' && result.why !== 'walk' && q && <div className="mlWhy"><p className="small">La respuesta correcta era <b>{L[q.c]}: {q.o[q.c]}</b>.</p><p className="small">{q.w}</p></div>}

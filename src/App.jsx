@@ -244,7 +244,7 @@ function TopBar() {
       {user && <button className="tb" onClick={logout}>Salir</button>}
       <button className={'tb fsBtn' + (isFull ? ' on' : '')} onClick={askFull} aria-pressed={isFull} title="Pantalla completa (tecla F)"><span className="fsIco" aria-hidden="true" /><span className="fsTxt">{isFull ? 'Salir' : 'Pantalla completa'}</span></button>
     </div>
-    <nav className="scroll" aria-label="Módulos"><a href="#ruta">Ruta</a>{C.units.map((m, i) => <a key={m[0]} href={'#' + m[0]}>{i + 1}. {m[1].replace('¿Qué es el desarrollo organizacional?', 'Fundamentos del DO')}</a>)}<a href="#millon">💎 Reto del Millón</a><a href="#reto">Reto final</a><a href="#eval">Evaluación</a><a href="#fuentes">Fuentes</a></nav>
+    <nav className="scroll" aria-label="Módulos"><a href="#ruta">Ruta</a>{C.units.map((m, i) => <a key={m[0]} href={'#' + m[0]}>{i + 1}. {m[1].replace('¿Qué es el desarrollo organizacional?', 'Fundamentos del DO')}</a>)}<a href="#millon">🏖️ Vacaciones tranquilo</a><a href="#reto">Reto final</a><a href="#eval">Evaluación</a><a href="#fuentes">Fuentes</a></nav>
   </div></div>;
 }
 
@@ -735,7 +735,7 @@ function useMobile() {
   useEffect(() => { const q = matchMedia(MQ); const f = () => setM(q.matches); f(); q.addEventListener ? q.addEventListener('change', f) : q.addListener(f); return () => { q.removeEventListener ? q.removeEventListener('change', f) : q.removeListener(f); }; }, []);
   return m;
 }
-const navItems = [['ruta', 'Ruta del curso', '◎'], ...C.units.map((u, i) => [u[0], u[1], String(i + 1)]), ['millon', 'El Reto del Millón', '💎'], ['reto', 'Reto final', '★'], ['eval', 'Evaluación', '%'], ['fuentes', 'Fuentes', '§']];
+const navItems = [['ruta', 'Ruta del curso', '◎'], ...C.units.map((u, i) => [u[0], u[1], String(i + 1)]), ['millon', '¿Quién quiere irse de vacaciones tranquilo?', '🏖️'], ['reto', 'Reto final', '★'], ['eval', 'Evaluación', '%'], ['fuentes', 'Fuentes', '§']];
 function useCurrent() {
   const [cur, setCur] = useState('inicio');
   useEffect(() => {
@@ -878,7 +878,7 @@ function App() {
       </div></section>
       <Unit1 /><Unit2 /><Unit3 /><Unit4 /><Unit5 /><Unit6 /><Unit7 /><Unit8 />
       <section className="band mod" id="millon"><div className="wrap">
-        <div className="modHead"><div><p className="modNum">Examen final · Repaso de todo el curso</p><h2>El Reto del Millón</h2></div></div>
+        <div className="modHead"><div><p className="modNum">Examen final · Repaso de todo el curso</p><h2>¿Quién quiere irse de vacaciones tranquilo?</h2></div></div>
         <Millon />
       </div></section>
       <section className="band mod" id="reto"><div className="wrap">
