@@ -58,5 +58,6 @@ export const admin = {
   async students() { return (await call('do_admin_students', { p_pin: ss.get('do-admin') })).students; },
   del: id => call('do_admin_delete_student', { p_pin: ss.get('do-admin'), p_id: id }),
   async change(newPin) { await call('do_admin_change_pin', { p_pin: ss.get('do-admin'), p_new: newPin }); ss.set('do-admin', newPin); },
+  async works() { return (await call('do_admin_works', { p_pin: ss.get('do-admin') })).works; },
   logout: () => ss.set('do-admin', null)
 };

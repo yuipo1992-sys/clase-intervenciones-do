@@ -7,6 +7,7 @@ import * as D from './data.js';
 import * as C from './course.js';
 import portada from './portada.jpg';
 import { Ingreso, AdminLogin, AdminPanel } from './access.jsx';
+import { FinalWorks } from './works.jsx';
 import { student, admin, emptyProgress } from './api.js';
 import { Unit1, Unit2, Unit3, Unit4, Unit5, Unit6, Unit7, Unit8, WeekMap, Grading, DiagRubric, Biblio } from './units.jsx';
 
@@ -228,7 +229,7 @@ function Wheel() {
 
 /* ---------- barra superior ---------- */
 function TopBar() {
-  const { teams, active, toggleTeacher, teacher, openCard, user, logout, openPanel } = useGame();
+  const { teams, active, toggleTeacher, teacher, openCard, user, logout, openPanel, openWorks } = useGame();
   const t = teams[active] || { name: '', pts: 0 };
   const { askFull } = useGame(); const isFull = useFull();
   return <div className="top"><div className="in">
@@ -237,6 +238,7 @@ function TopBar() {
       <button className="tb" onClick={openCard}>Tarjeta</button>
       <button className={'tb' + (teacher ? ' on' : '')} onClick={toggleTeacher} aria-pressed={teacher}>{teacher ? 'Docente ✓' : 'Docente'}</button>
       {teacher && <button className="tb dark" onClick={openPanel}>Panel</button>}
+      {teacher && <button className="tb dark" onClick={openWorks}>Trabajos finales</button>}
       {user && <span className="who" title={user.name}>{user.offline ? 'Sin registro' : 'Hola, ' + user.name.split(' ')[0]}</span>}
       {user && <button className="tb" onClick={logout}>Salir</button>}
       <button className={'tb fsBtn' + (isFull ? ' on' : '')} onClick={askFull} aria-pressed={isFull} title="Pantalla completa (tecla F)"><span className="fsIco" aria-hidden="true" /><span className="fsTxt">{isFull ? 'Salir' : 'Pantalla completa'}</span></button>
@@ -747,7 +749,7 @@ function useCurrent() {
   return cur;
 }
 function MobileBar() {
-  const { done, goTo, teacher, toggleTeacher, openCard, user, logout, openPanel } = useGame();
+  const { done, goTo, teacher, toggleTeacher, openCard, user, logout, openPanel, openWorks } = useGame();
   const [menu, setMenu] = useState(false);
   const cur = useCurrent();
   const item = navItems.find(n => n[0] === cur);
@@ -775,6 +777,7 @@ function MobileBar() {
           <button onClick={() => { setMenu(false); openCard(); }}>Tarjeta A/B/C/D</button>
           <button className={teacher ? 'on' : ''} onClick={() => { setMenu(false); toggleTeacher(); }} aria-pressed={teacher}>{teacher ? 'Modo docente ✓' : 'Modo docente'}</button>
           {teacher && <button className="dark span2" onClick={() => { setMenu(false); openPanel(); }}>Panel del profesor</button>}
+          {teacher && <button className="dark span2" onClick={() => { setMenu(false); openWorks(); }}>Trabajos finales</button>}
         </div>
         <button className="mX" onClick={() => setMenu(false)}>Cerrar</button>
       </motion.div></>}</AnimatePresence>
@@ -793,6 +796,7 @@ function App() {
   const [teacher, setTeacher] = useState(() => !!admin.pin());
   const [askAdmin, setAskAdmin] = useState(false);
   const [panel, setPanel] = useState(false);
+  const [worksOpen, setWorksOpen] = useState(false);
   const toggleTeacher = () => { if (teacher) setTeacher(false); else if (admin.pin()) setTeacher(true); else setAskAdmin(true); };
   const adminOk = () => { setAskAdmin(false); setTeacher(true); setPanel(true); };
   const adminLogout = () => { admin.logout(); setTeacher(false); setPanel(false); };
@@ -840,7 +844,7 @@ function App() {
   }, [mobile]);
   const setSession = s => { setSessionS(s); store.set('do-session', s); };
   const setTeams = t => { setTeamsS(t); store.set('do-teams', t); };
-  const ctx = useMemo(() => ({ done, teams, setTeams, active, setActive, teacher, setTeacher, toggleTeacher, user, logout, openPanel: () => setPanel(true), session, setSession, askFull, openCard: () => setCard(true), mobile, openU, openUnit, closeUnit, goTo,
+  const ctx = useMemo(() => ({ done, teams, setTeams, active, setActive, teacher, setTeacher, toggleTeacher, user, logout, openPanel: () => setPanel(true), openWorks: () => setWorksOpen(true), session, setSession, askFull, openCard: () => setCard(true), mobile, openU, openUnit, closeUnit, goTo,
     addXp: n => { const k = lastSec.current || 'otros'; setSessPts(p => ({ ...p, [k]: (p[k] || 0) + n })); setTeamsS(ts => { const nt = ts.map((t, k2) => k2 === active ? { ...t, pts: t.pts + n } : t); store.set('do-teams', nt); return nt; }); },
     finish: m => setProgress(p => (p.done || {})[m] ? p : { ...p, done: { ...p.done, [m]: Date.now() } }) }), [done, teams, active, teacher, session, mobile, openU, user, progress]);
   if (!user && !teacher) return <MotionConfig reducedMotion="user"><Ctx.Provider value={ctx}>
@@ -887,6 +891,7 @@ function App() {
     <FullHint show={fsFail} onClose={() => setFsFail(false)} />
     <AnimatePresence>{askAdmin && <AdminLogin onOk={adminOk} onClose={() => setAskAdmin(false)} />}</AnimatePresence>
     <AnimatePresence>{panel && teacher && <AdminPanel onClose={() => setPanel(false)} onLogout={adminLogout} />}</AnimatePresence>
+    <AnimatePresence>{worksOpen && teacher && <FinalWorks onClose={() => setWorksOpen(false)} />}</AnimatePresence>
     <footer className="band"><div className="wrap small">Clase de Desarrollo Organizacional · ULICORI · Lectura base: Guízar Montúfar, <i>Desarrollo organizacional: principios y aplicaciones</i>, 4.ª ed. Los casos de empresas se resumen de información pública con fines educativos. Tu avance se guarda con tu cédula y solo el profesor puede verlo.</div></footer>
   </Ctx.Provider></MotionConfig>;
 }
