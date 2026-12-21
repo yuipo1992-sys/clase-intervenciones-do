@@ -890,7 +890,7 @@ function App() {
     <AnimatePresence>{card && <AnswerCard onClose={() => setCard(false)} />}</AnimatePresence>
     <FullHint show={fsFail} onClose={() => setFsFail(false)} />
     <AnimatePresence>{askAdmin && <AdminLogin onOk={adminOk} onClose={() => setAskAdmin(false)} />}</AnimatePresence>
-    <AnimatePresence>{panel && teacher && <AdminPanel onClose={() => setPanel(false)} onLogout={adminLogout} />}</AnimatePresence>
+    <AnimatePresence>{panel && teacher && <AdminPanel onClose={() => setPanel(false)} onLogout={adminLogout} onWorks={() => setWorksOpen(true)} />}</AnimatePresence>
     <AnimatePresence>{worksOpen && teacher && <FinalWorks onClose={() => setWorksOpen(false)} />}</AnimatePresence>
     <footer className="band"><div className="wrap small">Clase de Desarrollo Organizacional · ULICORI · Lectura base: Guízar Montúfar, <i>Desarrollo organizacional: principios y aplicaciones</i>, 4.ª ed. Los casos de empresas se resumen de información pública con fines educativos. Tu avance se guarda con tu cédula y solo el profesor puede verlo.</div></footer>
   </Ctx.Provider></MotionConfig>;

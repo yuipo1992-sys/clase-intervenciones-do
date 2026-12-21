@@ -95,7 +95,7 @@ const stats = p => {
   return { v, d, pts, reto: !!p.done?.reto };
 };
 
-export function AdminPanel({ onClose, onLogout }) {
+export function AdminPanel({ onClose, onLogout, onWorks }) {
   const [list, setList] = useState(null);
   const [err, setErr] = useState('');
   const [q, setQ] = useState('');
@@ -139,7 +139,7 @@ export function AdminPanel({ onClose, onLogout }) {
 
   return <motion.div className="panel" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }} role="dialog" aria-label="Panel del profesor">
     <div className="pTop"><div><p className="modNum">Panel del profesor · TEC-RH-06</p><h2>Avance de los estudiantes</h2></div>
-      <div className="row"><button onClick={load}>Actualizar</button><button onClick={csv} disabled={!rows.length}>Exportar CSV</button><button onClick={() => setPinMode(true)}>Cambiar clave</button><button onClick={onLogout}>Salir del modo docente</button><button className="dark" onClick={onClose}>Volver a la clase</button></div></div>
+      <div className="row">{onWorks && <button className="pWorks" onClick={onWorks}>📑 Trabajos finales</button>}<button onClick={load}>Actualizar</button><button onClick={csv} disabled={!rows.length}>Exportar CSV</button><button onClick={() => setPinMode(true)}>Cambiar clave</button><button onClick={onLogout}>Salir del modo docente</button><button className="dark" onClick={onClose}>Volver a la clase</button></div></div>
     {err && <p className="gateErr" role="alert">{err}</p>}
     {!list && !err && <p className="mt">Cargando…</p>}
     {list && <>
