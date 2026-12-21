@@ -678,7 +678,7 @@ button.danger{border-color:#be123c;color:#be123c}
 .dots i.v,.pLeg i.v{background:#ddd0fb;color:#4c1d95}.dots i.d,.pLeg i.d{background:#C4F82A;color:#111827}
 .dots{display:flex;gap:4px}
 .pList{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
-.pList button{width:100%;display:grid;grid-template-columns:minmax(0,1.6fr) auto 84px 84px 70px;gap:14px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:16px;padding:12px 16px;font-weight:400;background:var(--bg)}
+.pList button{width:100%;display:grid;grid-template-columns:minmax(0,1.6fr) auto 72px 72px 72px 78px 62px;gap:12px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:16px;padding:12px 16px;font-weight:400;background:var(--bg)}
 .pList button:hover{border-color:#7C3AED}
 .pName{display:grid}.pName b{font-size:16px}.pName small,.pNum small{color:var(--soft);font-size:12.5px}
 .pNum{display:grid;text-align:right}.pNum b{font-size:20px}
@@ -1042,3 +1042,11 @@ button.danger{border-color:#be123c;color:#be123c}
 .mlNota b{font-size:clamp(56px,9vw,84px);line-height:1;color:#C4F82A;font-weight:900}
 .mlNota:not(.ok) b{color:#fbbf24}
 .mlNota span{font-size:15px;color:#cbd5e1}
+.rtNota{display:inline-grid;justify-items:center;border:3px solid #7C3AED;border-radius:20px;padding:6px 28px;margin:6px 0 10px}
+.rtNota small{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#64748b}.rtNota b{font-size:54px;line-height:1;color:#7C3AED;font-weight:900}.rtNota span{font-size:14px;color:#64748b}
+.pNotas{background:#1b1145;color:#fff;border-radius:16px;padding:14px 16px}
+.pNotas h3{margin:0 0 8px;color:#C4F82A;font-size:18px}
+.pNotas table{width:100%;border-collapse:collapse;font-size:14.5px}.pNotas th,.pNotas td{text-align:left;padding:7px 6px;border-bottom:1px solid #ffffff22}.pNotas th{color:#cbd5e1;font-weight:600}
+.pAvgLine{margin:10px 0 4px;font-size:16px}.pAvgLine b{color:#C4F82A;font-size:22px}.pAvgLine small{color:#cbd5e1}
+.pNotas .small{color:#cbd5e1;margin:4px 0 0}
+.pNum.pAvg b{color:#7C3AED}

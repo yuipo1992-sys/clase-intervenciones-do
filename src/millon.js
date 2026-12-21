@@ -68,3 +68,17 @@ export const LEVELS = [
 
 // Nota de 0 a 100, proporcional a las respuestas correctas de 15.
 export const nota = n => Math.round((n / 15) * 100);
+
+// Reto relámpago: 12 preguntas.
+export const notaReto = n => Math.round((n / 12) * 100);
+// Notas de actividades finales a partir del progreso guardado.
+export const notasFinales = p => {
+  p = p || {}; const d = p.done || {}, pt = p.pts || {};
+  const reto1 = 'reto1' in d ? d.reto1 : null, retoq = pt.retoq ?? null;
+  const mill1 = 'mill1' in d ? d.mill1 : null, mill = pt.mill ?? null;
+  const r = { reto: { hecho: !!d.reto, primero: reto1, mejor: retoq, nota1: reto1 == null ? null : notaReto(reto1), notaMejor: retoq == null ? null : notaReto(retoq) },
+    vac: { primero: mill1, mejor: mill, nota1: mill1 == null ? null : nota(mill1), notaMejor: mill == null ? null : nota(mill) } };
+  const ns = [r.reto.nota1, r.vac.nota1].filter(v => v != null);
+  r.promedio = ns.length ? Math.round(ns.reduce((a, b) => a + b, 0) / ns.length) : null; r.cuantas = ns.length;
+  return r;
+};

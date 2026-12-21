@@ -564,7 +564,7 @@ function Lienzo() {
 
 /* ---------- reto final ---------- */
 function Quiz() {
-  const { addXp, finish, teacher, session } = useGame();
+  const { addXp, finish, teacher, session, saveReto } = useGame();
   const [qi, setQi] = useState(0), [score, setScore] = useState(0), [a, setA] = useState(null), [left, setLeft] = useState(20), [end, setEnd] = useState(false), [started, setStarted] = useState(false), [who, setWho] = useState('');
   const box = useRef(null);
   useEffect(() => { const io = new IntersectionObserver(es => { if (es[0].isIntersecting) setStarted(true); }, { threshold: .35 }); io.observe(box.current); return () => io.disconnect(); }, []);
@@ -572,13 +572,14 @@ function Quiz() {
   useEffect(() => { if (left <= 0 && a === null) setA(-1); }, [left]);
   const q = D.quiz[qi];
   const answer = j => { if (a !== null) return; setA(j); if (j === q[2]) { setScore(s => s + 1); addXp(10); } };
-  const next = () => { if (a === null) { setA(-1); return; } if (qi < D.quiz.length - 1) { setQi(qi + 1); setA(null); setLeft(20); setWho(''); } else { setEnd(true); finish('reto'); party(score >= 8 ? 250 : 110); } };
+  const next = () => { if (a === null) { setA(-1); return; } if (qi < D.quiz.length - 1) { setQi(qi + 1); setA(null); setLeft(20); setWho(''); } else { setEnd(true); finish('reto'); if (!teacher) saveReto(score); party(score >= 8 ? 250 : 110); } };
   const restart = () => { setQi(0); setScore(0); setA(null); setLeft(20); setEnd(false); setWho(''); };
   const pickWho = () => { let k = 0; const t = setInterval(() => { setWho(D.people[Math.floor(Math.random() * D.people.length)][1]); if (++k > 12) clearInterval(t); }, 70); };
   return <div className="game block" ref={box}><div className="quiz">
     <div>
       {end ? <motion.div initial={{ scale: .8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring}>
         <p className="qText">Reto terminado: {score} de {D.quiz.length} aciertos.</p>
+        <div className="rtNota"><small>Tu nota</small><b>{Math.round(score / D.quiz.length * 100)}</b><span>de 100</span></div>
         <p className="fb">{score >= 8 ? '¡Nivel experto en intervenciones!' : score >= 5 ? '¡Buen trabajo! Repasen los módulos con fallos.' : 'Repasemos juntos los módulos y volvamos a intentarlo.'}</p>
       </motion.div> : <AnimatePresence mode="wait"><motion.div key={qi} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: .25 }}>
         <p className="small">Pregunta {qi + 1} de {D.quiz.length}</p>
@@ -847,6 +848,7 @@ function App() {
   const setTeams = t => { setTeamsS(t); store.set('do-teams', t); };
   const ctx = useMemo(() => ({ done, teams, setTeams, active, setActive, teacher, setTeacher, toggleTeacher, user, logout, openPanel: () => setPanel(true), openWorks: () => setWorksOpen(true), session, setSession, askFull, openCard: () => setCard(true), mobile, openU, openUnit, closeUnit, goTo,
     addXp: n => { const k = lastSec.current || 'otros'; setSessPts(p => ({ ...p, [k]: (p[k] || 0) + n })); setTeamsS(ts => { const nt = ts.map((t, k2) => k2 === active ? { ...t, pts: t.pts + n } : t); store.set('do-teams', nt); return nt; }); },
+    saveReto: n => { setSessPts(p => ({ ...p, retoq: Math.max(p.retoq || 0, n) })); setProgress(p => (p.done && 'reto1' in p.done) ? p : { ...p, done: { ...(p.done || {}), reto1: n } }); },
     saveMill: n => { setSessPts(p => ({ ...p, mill: Math.max(p.mill || 0, n) })); setProgress(p => (p.done && 'mill1' in p.done) ? p : { ...p, done: { ...(p.done || {}), mill1: n } }); },
     finish: m => setProgress(p => (p.done || {})[m] ? p : { ...p, done: { ...p.done, [m]: Date.now() } }) }), [done, teams, active, teacher, session, mobile, openU, user, progress]);
   if (!user && !teacher) return <MotionConfig reducedMotion="user"><Ctx.Provider value={ctx}>

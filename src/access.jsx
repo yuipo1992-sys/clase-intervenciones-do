@@ -1,5 +1,5 @@
 import { GameSwitchLive } from './millon.jsx';
-import { nota } from './millon.js';
+import { nota, notasFinales } from './millon.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as C from './course.js';
@@ -94,7 +94,8 @@ const stats = p => {
   p = p || {};
   const v = UNITS.filter(u => p.visited?.[u]).length, d = UNITS.filter(u => p.done?.[u]).length;
   const pt = { ...(p.pts || {}) }; const mill = pt.mill; delete pt.mill;
-  return { v, d, pts: Object.values(pt).reduce((a, b) => a + (+b || 0), 0), reto: !!p.done?.reto, mill: mill ?? null, mill1: p.done && 'mill1' in p.done ? p.done.mill1 : null };
+  delete pt.retoq;
+  return { v, d, pts: Object.values(pt).reduce((a, b) => a + (+b || 0), 0), reto: !!p.done?.reto, mill: mill ?? null, mill1: p.done && 'mill1' in p.done ? p.done.mill1 : null, nf: notasFinales(p) };
 };
 
 export function AdminPanel({ onClose, onLogout, onWorks }) {
@@ -112,7 +113,7 @@ export function AdminPanel({ onClose, onLogout, onWorks }) {
     const L = (list || []).map(s => ({ ...s, ...stats(s.progress) }));
     const f = norm(q).join(' ');
     const out = L.filter(s => !q.trim() || norm(s.full_name).join(' ').includes(f) || s.cedula.includes(q.replace(/\D/g, '') || '¬'));
-    const by = { mill: (a, b) => (b.mill1 ?? -1) - (a.mill1 ?? -1), name: (a, b) => a.full_name.localeCompare(b.full_name, 'es'), last: (a, b) => new Date(b.last_seen) - new Date(a.last_seen), done: (a, b) => b.d - a.d || b.v - a.v, pts: (a, b) => b.pts - a.pts };
+    const by = { mill: (a, b) => (b.nf.promedio ?? -1) - (a.nf.promedio ?? -1), name: (a, b) => a.full_name.localeCompare(b.full_name, 'es'), last: (a, b) => new Date(b.last_seen) - new Date(a.last_seen), done: (a, b) => b.d - a.d || b.v - a.v, pts: (a, b) => b.pts - a.pts };
     return out.sort(by[sort]);
   }, [list, q, sort]);
 
@@ -129,8 +130,8 @@ export function AdminPanel({ onClose, onLogout, onWorks }) {
   }, [list]);
 
   const csv = () => {
-    const head = ['Nombre', 'Cédula', 'Primer ingreso', 'Último ingreso', 'Ingresos', 'Unidades vistas', 'Unidades completadas', 'Puntos', 'Reto final', 'Vacaciones tranquilo: mejor nivel (de 15)', 'Vacaciones tranquilo: nota mejor intento (0-100)', 'Vacaciones tranquilo: primer intento (de 15)', 'Vacaciones tranquilo: nota primer intento (0-100)', ...UNITS.map((u, i) => 'U' + (i + 1))];
-    const body = rows.map(s => [s.full_name, s.cedula, fmt(s.created_at), fmt(s.last_seen), s.visits, s.v, s.d, s.pts, s.reto ? 'Sí' : 'No', s.mill ?? '', s.mill == null ? '' : nota(s.mill), s.mill1 ?? '', s.mill1 == null ? '' : nota(s.mill1), ...UNITS.map(u => s.progress.done?.[u] ? 'Completada' : s.progress.visited?.[u] ? 'Vista' : '')]);
+    const head = ['Nombre', 'Cédula', 'Primer ingreso', 'Último ingreso', 'Ingresos', 'Unidades vistas', 'Unidades completadas', 'Puntos', 'Reto relámpago: terminado', 'Reto relámpago: aciertos 1.er intento (de 12)', 'Reto relámpago: nota 1.er intento', 'Reto relámpago: mejor (de 12)', 'Reto relámpago: nota mejor', 'Vacaciones tranquilo: aciertos 1.er intento (de 15)', 'Vacaciones tranquilo: nota 1.er intento', 'Vacaciones tranquilo: mejor (de 15)', 'Vacaciones tranquilo: nota mejor', 'Promedio notas finales (1.er intento)', 'Actividades con nota', ...UNITS.map((u, i) => 'U' + (i + 1))];
+    const body = rows.map(s => [s.full_name, s.cedula, fmt(s.created_at), fmt(s.last_seen), s.visits, s.v, s.d, s.pts, s.reto ? 'Sí' : 'No', s.nf.reto.primero ?? (s.reto ? 'Sin registro' : ''), s.nf.reto.nota1 ?? '', s.nf.reto.mejor ?? '', s.nf.reto.notaMejor ?? '', s.nf.vac.primero ?? '', s.nf.vac.nota1 ?? '', s.nf.vac.mejor ?? '', s.nf.vac.notaMejor ?? '', s.nf.promedio ?? '', s.nf.cuantas, ...UNITS.map(u => s.progress.done?.[u] ? 'Completada' : s.progress.visited?.[u] ? 'Vista' : '')]);
     const t = '﻿' + [head, ...body].map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv;charset=utf-8' })); a.download = 'avance-TEC-RH-06-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
@@ -153,13 +154,15 @@ export function AdminPanel({ onClose, onLogout, onWorks }) {
         <div><b>{sum.reto}</b><span>terminaron el reto final</span></div>
       </div>
       <div className="pBar"><input type="search" placeholder="Buscar por nombre o cédula" value={q} onChange={e => setQ(e.target.value)} aria-label="Buscar estudiante" />
-        <label className="pSort">Ordenar<select value={sort} onChange={e => setSort(e.target.value)}><option value="name">Nombre</option><option value="last">Último ingreso</option><option value="done">Más avance</option><option value="pts">Puntos</option><option value="mill">Nota del examen</option></select></label>
+        <label className="pSort">Ordenar<select value={sort} onChange={e => setSort(e.target.value)}><option value="name">Nombre</option><option value="last">Último ingreso</option><option value="done">Más avance</option><option value="pts">Puntos</option><option value="mill">Promedio de notas</option></select></label>
         <span className="pLeg"><i className="d" />completada <i className="v" />vista <i />sin abrir</span></div>
       {!rows.length && <p className="mt">{list.length ? 'Ningún estudiante coincide con la búsqueda.' : 'Todavía no hay estudiantes registrados.'}</p>}
       <ul className="pList">{rows.map(s => <li key={s.id}><button onClick={() => setSel(s)}>
         <span className="pName"><b>{s.full_name}</b><small>{fmtCed(s.cedula)} · {ago(s.last_seen)}</small></span>
         <Dots p={s.progress} />
-        <span className="pNum"><b>{s.mill1 == null ? '—' : nota(s.mill1)}</b><small>🏖️ Nota (1.er intento)</small></span>
+        <span className="pNum"><b>{s.nf.reto.nota1 ?? (s.reto ? 'S/R' : '—')}</b><small>⚡ Relámpago</small></span>
+        <span className="pNum"><b>{s.nf.vac.nota1 ?? '—'}</b><small>🏖️ Vacaciones</small></span>
+        <span className="pNum pAvg"><b>{s.nf.promedio ?? '—'}</b><small>Promedio</small></span>
         <span className="pNum"><b>{s.d}/8</b><small>completadas</small></span>
         <span className="pNum"><b>{s.pts}</b><small>puntos</small></span>
       </button></li>)}</ul>
@@ -173,7 +176,15 @@ export function AdminPanel({ onClose, onLogout, onWorks }) {
           {C.units.map((u, i) => <tr key={u[0]}><td><b>{i + 1}.</b> {u[1]}</td><td>{sel.progress.visited?.[u[0]] ? '✓' : '—'}</td><td>{sel.progress.done?.[u[0]] ? '✓' : '—'}</td><td>{sel.progress.pts?.[u[0]] || 0}</td></tr>)}
           <tr><td><b>Reto final</b></td><td>—</td><td>{sel.progress.done?.reto ? '✓' : '—'}</td><td>{sel.progress.pts?.reto || 0}</td></tr>
         </tbody></table>
-        <div className="pMill mt"><b>🏖️ ¿Quién quiere irse de vacaciones tranquilo?</b><span>Primer intento: <b>{stats(sel.progress).mill1 == null ? '—' : `${stats(sel.progress).mill1} de 15 · nota ${nota(stats(sel.progress).mill1)}`}</b></span><span>Mejor intento: <b>{stats(sel.progress).mill == null ? '—' : `${stats(sel.progress).mill} de 15 · nota ${nota(stats(sel.progress).mill)}`}</b></span></div>
+        {(() => { const n = notasFinales(sel.progress); const c = (x, de) => x.primero == null ? '—' : `${x.primero} de ${de} · nota ${x.nota1}`; const m = (x, de) => x.mejor == null ? '—' : `${x.mejor} de ${de} · nota ${x.notaMejor}`; return <div className="pNotas mt">
+          <h3>Notas de actividades finales</h3>
+          <table><thead><tr><th>Actividad</th><th>Primer intento</th><th>Mejor intento</th></tr></thead><tbody>
+            <tr><td>⚡ Reto relámpago final</td><td>{n.reto.primero == null && n.reto.hecho ? 'Hecho, sin nota registrada' : c(n.reto, 12)}</td><td>{m(n.reto, 12)}</td></tr>
+            <tr><td>🏖️ ¿Quién quiere irse de vacaciones tranquilo?</td><td>{c(n.vac, 15)}</td><td>{m(n.vac, 15)}</td></tr>
+          </tbody></table>
+          <p className="pAvgLine">Promedio (primeros intentos): <b>{n.promedio ?? '—'}</b>{n.promedio != null && <small> · promedio simple de {n.cuantas} {n.cuantas === 1 ? 'actividad' : 'actividades'} con nota</small>}</p>
+          {n.reto.hecho && n.reto.primero == null && <p className="small">«Sin nota registrada»: hizo el reto antes de que se guardaran los aciertos. Si lo repite, su nota queda registrada.</p>}
+        </div>; })()}
         <p className="small mt">«Completada» significa que terminó al menos un juego de la unidad. Los puntos se guardan con el mejor resultado de cada unidad.</p>
         <div className="row mt"><button className="dark" onClick={() => setSel(null)}>Cerrar</button><button className="danger" onClick={() => del(sel)}>Eliminar registro</button></div>
       </motion.div></motion.div>}</AnimatePresence>
