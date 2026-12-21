@@ -717,7 +717,7 @@ function FinalWork() {
     <motion.div className="wrap fw" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .4 }}>
       <div className="fwTxt">
         <p className="fwK">Trabajo final de investigación · Proyecto grupal de intervención · 35 %</p>
-        <p className="fwDate">Fecha de entrega: <b>miércoles 16 de diciembre</b> <span className={'fwLeft' + (days <= 3 ? ' hot' : '')}>{when}</span></p>
+        <p className="fwDate">Fecha de entrega: <b>miércoles 16 de diciembre</b> <span className={'fwLeft' + (days <= 3 ? ' fwHot' : '')}>{when}</span></p>
         <p className="fwSub">Incluye tu grupo, tu tema, la estructura del documento y la rúbrica.</p>
       </div>
       <motion.a className="fwBtn" href="/Trabajo_final_TEC-RH-06.pdf" download="Trabajo_final_TEC-RH-06.pdf" whileHover={{ scale: 1.04 }} whileTap={{ scale: .96 }}>
