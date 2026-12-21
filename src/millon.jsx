@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LADDER, SAFE, LEVELS } from './millon.js';
 import { useGame, party } from './App.jsx';
+import { game } from './api.js';
 
 const L = ['A', 'B', 'C', 'D'];
 const SECS = 60;
@@ -12,8 +13,55 @@ const rnd = n => { try { const a = new Uint32Array(1); crypto.getRandomValues(a)
 const prep = q => { const idx = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const j = rnd(i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; } return { ...q, o: idx.map(i => q.o[i]), c: idx.indexOf(q.c) }; };
 const safeWon = lvl => { let v = 0; SAFE.forEach(s => { if (lvl > s) v = LADDER[s]; }); return v; };
 
+// Estado abierto/cerrado compartido, consultado al servidor cada pocos segundos.
+function useGameOpen() {
+  const [open, setOpen] = useState(null); // null = verificando
+  const [err, setErr] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    const check = () => game.status().then(v => { if (alive) { setOpen(v); setErr(false); } }).catch(() => { if (alive) setErr(true); });
+    check(); const t = setInterval(check, 6000);
+    const vis = () => { if (!document.hidden) check(); };
+    document.addEventListener('visibilitychange', vis);
+    return () => { alive = false; clearInterval(t); document.removeEventListener('visibilitychange', vis); };
+  }, []);
+  return [open, setOpen, err];
+}
+
+export function GameSwitch({ open, setOpen, compact }) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const flip = async () => {
+    setBusy(true); setMsg('');
+    try { setOpen(await game.set(!open)); } catch (e) { setMsg('No se pudo cambiar. Revisa la conexión e intenta de nuevo.'); }
+    setBusy(false);
+  };
+  return <div className={'mlSwitch' + (open ? ' on' : '') + (compact ? ' compact' : '')}>
+    <span className="mlDot" />
+    <div className="mlSwTxt"><b>El Reto del Millón: {open == null ? 'verificando…' : open ? 'ABIERTO' : 'CERRADO'}</b>
+      <small>{open ? 'Los estudiantes pueden jugar ahora.' : 'Los estudiantes ven una pantalla de espera.'}</small></div>
+    <button disabled={busy || open == null} onClick={flip}>{busy ? 'Guardando…' : open ? '🔒 Cerrar el juego' : '🔓 Abrir el juego'}</button>
+    {msg && <p className="small mlSwErr">{msg}</p>}
+  </div>;
+}
+
+export function GameSwitchLive() { const [open, setOpen] = useGameOpen(); return <GameSwitch open={open} setOpen={setOpen} compact />; }
+
 export function Millon() {
-  const { saveMill } = useGame();
+  const { teacher } = useGame();
+  const [open, setOpen, err] = useGameOpen();
+  if (teacher) return <div className="mlTeach"><GameSwitch open={open} setOpen={setOpen} /><p className="small mlPrev">Vista del profesor: puedes probar el juego aunque esté cerrado. Tus partidas no se guardan como estudiante.</p><MillonGame /></div>;
+  if (open) return <MillonGame />;
+  return <div className="mlWrap"><div className="mlWait">
+    <motion.span className="mlLock" animate={{ scale: [1, 1.08, 1] }} transition={{ repeat: Infinity, duration: 2 }}>🔒</motion.span>
+    <h3>El juego todavía está cerrado</h3>
+    <p>El profesor lo abrirá cuando empiece el examen. <b>No recargues la página:</b> se abrirá aquí automáticamente.</p>
+    <p className="small mlNote">{err ? 'Sin conexión por ahora; seguimos intentando…' : open == null ? 'Verificando…' : 'Esperando al profesor…'}</p>
+  </div></div>;
+}
+
+function MillonGame() {
+  const { saveMill, teacher } = useGame();
   const [phase, setPhase] = useState('intro'); // intro | play | end
   const [lvl, setLvl] = useState(0);
   const [qs, setQs] = useState([]);       // variante elegida por nivel
@@ -45,7 +93,7 @@ export function Millon() {
   const finish = why => {
     const correct = why === 'win' ? 15 : lvl;
     const prize = why === 'win' ? LADDER[14] : why === 'walk' ? (lvl ? LADDER[lvl - 1] : 0) : safeWon(lvl);
-    setResult({ why, correct, prize }); setPhase('end'); saveMill(correct);
+    setResult({ why, correct, prize }); setPhase('end'); if (!teacher) saveMill(correct);
     if (correct >= 10) party(220);
   };
   const confirm = () => {

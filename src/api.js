@@ -61,3 +61,9 @@ export const admin = {
   async works() { return (await call('do_admin_works', { p_pin: ss.get('do-admin') })).works; },
   logout: () => ss.set('do-admin', null)
 };
+
+// Interruptor del Reto del Millón: solo el profesor lo abre o lo cierra.
+export const game = {
+  async status() { const r = await rpc('do_game_status', {}); return !!(r && r.millon); },
+  async set(open) { const r = await call('do_admin_set_game', { p_pin: ss.get('do-admin'), p_open: open }); return !!r.millon; }
+};

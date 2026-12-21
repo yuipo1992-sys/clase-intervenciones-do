@@ -1,3 +1,4 @@
+import { GameSwitchLive } from './millon.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as C from './course.js';
@@ -140,6 +141,7 @@ export function AdminPanel({ onClose, onLogout, onWorks }) {
   return <motion.div className="panel" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }} role="dialog" aria-label="Panel del profesor">
     <div className="pTop"><div><p className="modNum">Panel del profesor · TEC-RH-06</p><h2>Avance de los estudiantes</h2></div>
       <div className="row">{onWorks && <button className="pWorks" onClick={onWorks}>📑 Trabajos finales</button>}<button onClick={load}>Actualizar</button><button onClick={csv} disabled={!rows.length}>Exportar CSV</button><button onClick={() => setPinMode(true)}>Cambiar clave</button><button onClick={onLogout}>Salir del modo docente</button><button className="dark" onClick={onClose}>Volver a la clase</button></div></div>
+    <GameSwitchLive />
     {err && <p className="gateErr" role="alert">{err}</p>}
     {!list && !err && <p className="mt">Cargando…</p>}
     {list && <>
