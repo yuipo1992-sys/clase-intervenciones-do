@@ -82,6 +82,8 @@ function MillonGame() {
   };
   const top = () => setTimeout(() => { const el = box.current; if (!el) return; const y = el.getBoundingClientRect().top + window.scrollY - 70; window.scrollTo({ top: y, behavior: 'smooth' }); }, 60);
   useEffect(() => { if (phase === 'end') top(); }, [phase]);
+  const lad = useRef(null);
+  useEffect(() => { const l = lad.current; const c = l && l.querySelector('.cur'); if (l && c && l.scrollWidth > l.clientWidth) l.scrollLeft = c.offsetLeft - l.clientWidth / 2 + c.offsetWidth / 2; }, [lvl, phase]);
   const reset = () => { setSel(null); setStage('ask'); setHidden([]); setHint(false); setLeft(SECS); };
 
   useEffect(() => {
@@ -175,7 +177,7 @@ function MillonGame() {
         </div>
         {(stage === 'right' || stage === 'wrong') && <p className="mlExp">{q.w}</p>}
       </div>
-      <ol className="mlLadder" aria-label="Escalera de puntos">{LADDER.map((v, i) => i).reverse().map(i => <li key={i} className={(i === lvl ? 'cur ' : '') + (i < lvl ? 'done ' : '') + (SAFE.includes(i) ? 'safe' : '')}><span>{i + 1}</span><b>{fmt(LADDER[i])}</b></li>)}</ol>
+      <ol ref={lad} className="mlLadder" aria-label="Escalera de puntos">{LADDER.map((v, i) => i).reverse().map(i => <li key={i} style={{ '--o': i }} className={(i === lvl ? 'cur ' : '') + (i < lvl ? 'done ' : '') + (SAFE.includes(i) ? 'safe' : '')}><span>{i + 1}</span><b>{fmt(LADDER[i])}</b></li>)}</ol>
     </div>
   </div>;
 }

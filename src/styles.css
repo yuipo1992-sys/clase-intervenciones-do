@@ -1016,8 +1016,8 @@ button.danger{border-color:#be123c;color:#be123c}
 @media (max-width:860px){
   .mlWrap{padding:16px;border-radius:22px}
   .mlGame{grid-template-columns:1fr}
-  .mlLadder{order:-1;display:flex;flex-direction:row-reverse;overflow-x:auto;gap:4px;padding:6px}
-  .mlLadder li{flex:none;flex-direction:column;align-items:center;padding:4px 8px;font-size:11.5px}
+  .mlLadder{order:-1;display:flex;flex-direction:row;overflow-x:auto;gap:4px;padding:6px;scroll-behavior:smooth}
+  .mlLadder li{flex:none;flex-direction:column;align-items:center;padding:4px 8px;font-size:11.5px;order:var(--o)}
   .mlOpts{grid-template-columns:1fr}
   .mlO{border-radius:18px}
   .mlQ{padding:16px;border-radius:18px}
